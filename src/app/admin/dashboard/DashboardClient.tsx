@@ -5,8 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "react-hot-toast";
 import {
     Search, Filter, ChevronDown, CheckCircle, AlertCircle, XCircle,
-    Clock, Eye, Download, FileText, ShoppingBag, Truck, CreditCard,
-    Calendar, User, Mail, Phone, MapPin, Info, Trash2, Printer
+    Clock, Download, FileText, ShoppingBag, Truck, CreditCard,
+    Calendar, User, Mail, Phone, MapPin, Info, Trash2, Printer, MoreVertical, Plus, X
 } from "lucide-react";
 import { InvoiceTemplate } from "@/app/components/InvoiceTemplate";
 
@@ -64,12 +64,105 @@ interface DashboardClientProps {
 
 export default function DashboardClient({ orders = [], stats }: DashboardClientProps) {
     const [ordersList, setOrdersList] = useState<Order[]>(orders);
-    const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
+    const [activeStatusTab, setActiveStatusTab] = useState<"ALL" | "PENDING" | "COMPLETED">("ALL");
+    const [filterStatus, setFilterStatus] = useState<string>("ALL");
+    const [showFilterMenu, setShowFilterMenu] = useState(false);
+    const [openMenuOrderId, setOpenMenuOrderId] = useState<string | null>(null);
     const [detailsOrder, setDetailsOrder] = useState<any | null>(null);
     const [loadingDetails, setLoadingDetails] = useState(false);
     const [showDetailsModal, setShowDetailsModal] = useState(false);
     const [viewInvoiceOrder, setViewInvoiceOrder] = useState<Order | null>(null);
+
+    // Create Order modal state
+    const [showCreateModal, setShowCreateModal] = useState(false);
+    const [companiesList, setCompaniesList] = useState<{ id: string; name: string }[]>([]);
+    const [newOrderCompanyId, setNewOrderCompanyId] = useState("");
+    const [newOrderItemName, setNewOrderItemName] = useState("");
+    const [newOrderAmount, setNewOrderAmount] = useState("");
+    const [newOrderStatus, setNewOrderStatus] = useState<"PENDING" | "COMPLETED">("PENDING");
+    const [creatingOrder, setCreatingOrder] = useState(false);
+
+    const openCreateOrderModal = async () => {
+        setShowCreateModal(true);
+        if (companiesList.length === 0) {
+            try {
+                const res = await fetch("/api/companies/list");
+                if (res.ok) {
+                    const data = await res.json();
+                    const list = Array.isArray(data) ? data : (data.companies || data.data || []);
+                    setCompaniesList(list);
+                }
+            } catch (err) {
+                console.error("Failed to fetch companies:", err);
+            }
+        }
+    };
+
+    const handleCreateOrder = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!newOrderCompanyId || !newOrderItemName.trim() || !newOrderAmount) {
+            toast.error("Please fill all required fields.");
+            return;
+        }
+        setCreatingOrder(true);
+        try {
+            const res = await fetch("/api/admin/orders", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    companyId: newOrderCompanyId,
+                    itemName: newOrderItemName.trim(),
+                    amount: Number(newOrderAmount),
+                    status: newOrderStatus,
+                }),
+            });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                throw new Error(err.error || "Failed to create order");
+            }
+            const createdOrder = await res.json();
+            setOrdersList((prev) => [createdOrder, ...prev]);
+            toast.success("Order created successfully!");
+            setShowCreateModal(false);
+            setNewOrderCompanyId("");
+            setNewOrderItemName("");
+            setNewOrderAmount("");
+            setNewOrderStatus("PENDING");
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Failed to create order");
+        } finally {
+            setCreatingOrder(false);
+        }
+    };
+
+    const handleExportCsv = () => {
+        if (filteredOrders.length === 0) {
+            toast.error("No orders to export.");
+            return;
+        }
+        const headers = ["Order ID", "Status", "Company", "Email", "Details", "Date", "Amount (USD)"];
+        const rows = filteredOrders.map((o) => [
+            `#${o.id.slice(-6).toUpperCase()}`,
+            o.status,
+            `"${(o.company.name || "").replace(/"/g, '""')}"`,
+            `"${(o.company.email || "").replace(/"/g, '""')}"`,
+            `"${(o.event?.name || o.items[0]?.name || "N/A").replace(/"/g, '""')}"`,
+            new Date(o.createdAt).toISOString().slice(0, 10),
+            o.totalAmount.toString(),
+        ]);
+        const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `igla-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        toast.success("Orders exported to CSV!");
+    };
 
     const fetchOrderDetails = async (orderId: string) => {
         setLoadingDetails(true);
@@ -113,10 +206,17 @@ export default function DashboardClient({ orders = [], stats }: DashboardClientP
     };
 
 
-    const filteredOrders = ordersList.filter(order =>
-        order.company.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        order.id.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const filteredOrders = ordersList.filter((order) => {
+        const matchesSearch =
+            order.company.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            order.id.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesTab = activeStatusTab === "ALL" || order.status === activeStatusTab;
+        const matchesFilter = filterStatus === "ALL" || order.status === filterStatus;
+        return matchesSearch && matchesTab && matchesFilter;
+    });
+
+    const pendingCount = ordersList.filter((o) => o.status === "PENDING").length;
+    const completedCount = ordersList.filter((o) => o.status === "COMPLETED").length;
 
     const getStatusColor = (status: string) => {
         switch (status) {
@@ -146,11 +246,11 @@ export default function DashboardClient({ orders = [], stats }: DashboardClientP
                     <p className="text-gray-500 mt-2">Manage and track all purchase orders efficiently.</p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <Button variant="outline" className="bg-white">
+                    <Button variant="outline" className="bg-white" onClick={handleExportCsv}>
                         <Download size={16} className="mr-2" /> Export
                     </Button>
-                    <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-                        Create Order
+                    <Button className="bg-blue-600 hover:bg-blue-700 text-white" onClick={openCreateOrderModal}>
+                        <Plus size={16} className="mr-1.5" /> Create Order
                     </Button>
                 </div>
             </div>
@@ -177,24 +277,72 @@ export default function DashboardClient({ orders = [], stats }: DashboardClientP
 
             {}
             <Card className="border-gray-100 shadow-sm overflow-hidden bg-white">
-                <CardHeader className="border-b border-gray-50 px-6 py-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                    <div>
-                        <CardTitle>Recent Orders</CardTitle>
-                        <CardDescription>View and manage supplier purchase orders.</CardDescription>
-                    </div>
-                    <div className="flex items-center gap-3 w-full md:w-auto">
-                        <div className="relative flex-1 md:w-64">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-                            <Input
-                                placeholder="Search orders..."
-                                className="pl-9 bg-gray-50 border-gray-200"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                            />
+                <CardHeader className="border-b border-gray-50 px-6 py-4 flex flex-col gap-4">
+                    <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 w-full">
+                        <div>
+                            <CardTitle>Recent Orders</CardTitle>
+                            <CardDescription>View and manage supplier purchase orders.</CardDescription>
                         </div>
-                        <Button variant="outline" size="icon">
-                            <Filter size={16} />
-                        </Button>
+                        <div className="flex items-center gap-3 w-full md:w-auto">
+                            <div className="relative flex-1 md:w-64">
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+                                <Input
+                                    placeholder="Search orders..."
+                                    className="pl-9 bg-gray-50 border-gray-200"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
+                            </div>
+                            <div className="relative">
+                                <Button
+                                    variant="outline"
+                                    size="icon"
+                                    onClick={() => setShowFilterMenu((prev) => !prev)}
+                                    title="Filter by status"
+                                    className={filterStatus !== "ALL" ? "border-blue-500 text-blue-600 bg-blue-50" : ""}
+                                >
+                                    <Filter size={16} />
+                                </Button>
+                                {showFilterMenu && (
+                                    <div className="absolute right-0 mt-2 w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-30 py-1">
+                                        {["ALL", "PENDING", "COMPLETED", "FAILED", "REFUNDED"].map((statusOption) => (
+                                            <button
+                                                key={statusOption}
+                                                onClick={() => {
+                                                    setFilterStatus(statusOption);
+                                                    setShowFilterMenu(false);
+                                                }}
+                                                className={`w-full text-left px-4 py-2 text-xs font-semibold hover:bg-gray-50 ${filterStatus === statusOption ? "text-blue-600 bg-blue-50/50" : "text-gray-700"}`}
+                                            >
+                                                {statusOption === "ALL" ? "All Statuses" : statusOption}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Status Tabs (WEB-25) */}
+                    <div className="flex items-center gap-2 border-t border-gray-50 pt-3">
+                        <button
+                            onClick={() => setActiveStatusTab("ALL")}
+                            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-colors ${activeStatusTab === "ALL" ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
+                        >
+                            All Orders ({ordersList.length})
+                        </button>
+                        <button
+                            onClick={() => setActiveStatusTab("PENDING")}
+                            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-colors ${activeStatusTab === "PENDING" ? "bg-amber-600 text-white" : "bg-amber-50 text-amber-700 hover:bg-amber-100"}`}
+                        >
+                            Pending ({pendingCount})
+                        </button>
+                        <button
+                            onClick={() => setActiveStatusTab("COMPLETED")}
+                            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-colors ${activeStatusTab === "COMPLETED" ? "bg-emerald-600 text-white" : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"}`}
+                        >
+                            Completed ({completedCount})
+                        </button>
                     </div>
                 </CardHeader>
                 <div className="overflow-x-auto">
@@ -252,7 +400,7 @@ export default function DashboardClient({ orders = [], stats }: DashboardClientP
                                             ${order.totalAmount.toLocaleString("en-US")}
                                         </td>
                                         <td className="px-6 py-4 text-center">
-                                            <div className="flex items-center justify-center gap-2">
+                                            <div className="flex items-center justify-center gap-1 relative">
                                                 <Button
                                                     variant="ghost"
                                                     size="sm"
@@ -263,131 +411,31 @@ export default function DashboardClient({ orders = [], stats }: DashboardClientP
                                                     <Info size={14} className="mr-1" />
                                                     Details
                                                 </Button>
-                                                <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                                                    onClick={() => deleteOrder(order.id)}>
-                                                    <Trash2 size={14} className="mr-1" />
-                                                    Delete
-                                                </Button>
-                                                {false && <Button variant="ghost" size="sm" className="text-gray-600 hover:text-gray-700 hover:bg-gray-50"
-                                                    onClick={() => setViewInvoiceOrder(order)}>
-                                                    <Printer size={14} className="mr-1" />
-                                                    Invoice
-                                                </Button>}
-                                                <Sheet>
-                                                    <SheetTrigger asChild>
-                                                        <Button variant="ghost" size="sm" className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                                                            onClick={() => setSelectedOrder(order)}>
-                                                            <Eye size={14} className="mr-1" />
-                                                            View
-                                                        </Button>
-                                                    </SheetTrigger>
-                                                    <SheetContent className="sm:max-w-xl w-full overflow-y-auto">
-                                                        <SheetHeader className="mb-6">
-                                                            <div className="flex items-center gap-3 mb-2">
-                                                                <Badge variant="outline" className={`${getStatusColor(order.status)} px-3 py-1 text-sm`}>
-                                                                    {order.status}
-                                                                </Badge>
-                                                                <span className="text-sm text-gray-500 block">
-                                                                    {new Date(order.createdAt).toLocaleString()}
-                                                                </span>
-                                                            </div>
-                                                            <SheetTitle className="text-2xl">Order #{order.id.slice(-6).toUpperCase()}</SheetTitle>
-                                                            <SheetDescription>
-                                                                Detailed summary of the purchase order.
-                                                            </SheetDescription>
-                                                        </SheetHeader>
-
-                                                        <div className="space-y-8">
-                                                            {}
-                                                            <div>
-                                                                <h4 className="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4 flex items-center gap-2">
-                                                                    <User size={16} /> Customer Details
-                                                                </h4>
-                                                                <div className="bg-gray-50 rounded-xl p-4 space-y-3">
-                                                                    <div className="flex justify-between">
-                                                                        <span className="text-gray-500 text-sm">Company</span>
-                                                                        <span className="font-medium text-gray-900">{order.company.name}</span>
-                                                                    </div>
-                                                                    {}
-                                                                    <Separator className="bg-gray-200" />
-                                                                    <div className="flex justify-between">
-                                                                        <span className="text-gray-500 text-sm">Billing City</span>
-                                                                        <span className="font-medium text-gray-900">{order.billingCity || "—"}</span>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            {}
-                                                            <div>
-                                                                <h4 className="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4 flex items-center gap-2">
-                                                                    <ShoppingBag size={16} /> Order Items
-                                                                </h4>
-                                                                <div className="border border-gray-100 rounded-xl overflow-hidden">
-                                                                    <table className="w-full text-sm">
-                                                                        <thead className="bg-gray-50 text-gray-500">
-                                                                            <tr>
-                                                                                <th className="px-4 py-3 text-left font-medium">Item</th>
-                                                                                <th className="px-4 py-3 text-center font-medium">Qty</th>
-                                                                                <th className="px-4 py-3 text-right font-medium">Price</th>
-                                                                            </tr>
-                                                                        </thead>
-                                                                        <tbody className="divide-y divide-gray-100">
-                                                                            {order.items.map((item) => (
-                                                                                <tr key={item.id}>
-                                                                                    <td className="px-4 py-3 text-gray-900">
-                                                                                        <div>
-                                                                                            <p className="font-medium">{item.name}</p>
-                                                                                            <p className="text-xs text-gray-500 capitalize">{item.productType.toLowerCase()}</p>
-                                                                                        </div>
-                                                                                    </td>
-                                                                                    <td className="px-4 py-3 text-center text-gray-600">{item.quantity}</td>
-                                                                                    <td className="px-4 py-3 text-right text-gray-900">${item.price.toLocaleString("en-US")}</td>
-                                                                                </tr>
-                                                                            ))}
-                                                                        </tbody>
-                                                                        <tfoot className="bg-gray-50">
-                                                                            <tr>
-                                                                                <td colSpan={2} className="px-4 py-3 text-right font-semibold text-gray-900">Total</td>
-                                                                                <td className="px-4 py-3 text-right font-bold text-gray-900">${order.totalAmount.toLocaleString("en-US")}</td>
-                                                                            </tr>
-                                                                        </tfoot>
-                                                                    </table>
-                                                                </div>
-                                                            </div>
-
-                                                            {}
-                                                            <div className="flex flex-col gap-3">
-                                                                {order.status === "PENDING" ? (
-                                                                    <Button
-                                                                        className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
-                                                                        onClick={async () => {
-                                                                            await import("./actions").then(mod => mod.markOrderAsPaid(order.id));
-                                                                            
-                                                                            
-                                                                            
-                                                                            
-                                                                            window.location.reload(); 
-                                                                        }}
-                                                                    >
-                                                                        <CheckCircle size={16} className="mr-2" /> Approve Payment
-                                                                    </Button>
-                                                                ) : (
-                                                                    <div className="p-3 bg-gray-50 rounded-lg border border-gray-100 flex items-center justify-between">
-                                                                        <span className="text-sm text-gray-500 font-medium">Payment Status</span>
-                                                                        <Badge variant="outline" className={`${getStatusColor(order.status)}`}>
-                                                                            {order.status}
-                                                                        </Badge>
-                                                                        {order.offlinePayment && (
-                                                                            <Badge variant="secondary" className="ml-2 bg-gray-200 text-white">
-                                                                                Offline
-                                                                            </Badge>
-                                                                        )}
-                                                                    </div>
-                                                                )}
-                                                            </div>
+                                                <div className="relative">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="h-8 w-8 text-gray-500 hover:text-gray-800 hover:bg-gray-100"
+                                                        onClick={() => setOpenMenuOrderId(openMenuOrderId === order.id ? null : order.id)}
+                                                        aria-label="More actions"
+                                                    >
+                                                        <MoreVertical size={16} />
+                                                    </Button>
+                                                    {openMenuOrderId === order.id && (
+                                                        <div className="absolute right-0 mt-1 w-36 bg-white border border-gray-200 rounded-lg shadow-lg z-30 py-1 text-left">
+                                                            <button
+                                                                onClick={() => {
+                                                                    setOpenMenuOrderId(null);
+                                                                    deleteOrder(order.id);
+                                                                }}
+                                                                className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"
+                                                            >
+                                                                <Trash2 size={14} />
+                                                                Delete Order
+                                                            </button>
                                                         </div>
-                                                    </SheetContent>
-                                                </Sheet>
+                                                    )}
+                                                </div>
                                             </div>
                                         </td>
                                     </motion.tr>
@@ -664,6 +712,76 @@ export default function DashboardClient({ orders = [], stats }: DashboardClientP
                                 totalAmount={viewInvoiceOrder.totalAmount}
                             />
                         </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Create Order Modal */}
+            {showCreateModal && (
+                <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowCreateModal(false)}>
+                    <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-5">
+                            <h3 className="text-xl font-bold text-gray-900">Create New Order</h3>
+                            <button onClick={() => setShowCreateModal(false)} className="text-gray-400 hover:text-gray-600">
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <form onSubmit={handleCreateOrder} className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Company *</label>
+                                <select
+                                    value={newOrderCompanyId}
+                                    onChange={(e) => setNewOrderCompanyId(e.target.value)}
+                                    className="w-full border border-gray-300 rounded-lg p-2.5 text-sm"
+                                    required
+                                >
+                                    <option value="">Select a company...</option>
+                                    {companiesList.map((c) => (
+                                        <option key={c.id} value={c.id}>{c.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Item / Plan Name *</label>
+                                <Input
+                                    value={newOrderItemName}
+                                    onChange={(e) => setNewOrderItemName(e.target.value)}
+                                    placeholder="e.g. Membership: Gold"
+                                    required
+                                />
+                            </div>
+                            <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Amount (USD) *</label>
+                                    <Input
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        value={newOrderAmount}
+                                        onChange={(e) => setNewOrderAmount(e.target.value)}
+                                        placeholder="900"
+                                        required
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                                    <select
+                                        value={newOrderStatus}
+                                        onChange={(e) => setNewOrderStatus(e.target.value as "PENDING" | "COMPLETED")}
+                                        className="w-full border border-gray-300 rounded-lg p-2.5 text-sm"
+                                    >
+                                        <option value="PENDING">PENDING</option>
+                                        <option value="COMPLETED">COMPLETED</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div className="flex justify-end gap-2 pt-3 border-t border-gray-100">
+                                <Button type="button" variant="outline" onClick={() => setShowCreateModal(false)}>Cancel</Button>
+                                <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white" disabled={creatingOrder}>
+                                    {creatingOrder ? "Creating..." : "Create Order"}
+                                </Button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             )}

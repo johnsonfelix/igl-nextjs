@@ -75,7 +75,8 @@ export default function ChatWidget() {
             });
 
             if (!res.ok) {
-                throw new Error('Failed to get response');
+                const errData = await res.json().catch(() => ({}));
+                throw new Error(errData.error || 'ZARA is currently unavailable. Please try again later or contact sales@igla.asia.');
             }
 
             const data = await res.json();
@@ -83,12 +84,16 @@ export default function ChatWidget() {
                 ...prev,
                 { role: 'assistant', content: data.reply },
             ]);
-        } catch {
+        } catch (err: unknown) {
+            const errorMessage =
+                err instanceof Error && err.message
+                    ? err.message
+                    : 'ZARA is currently unavailable. Please try again later or contact sales@igla.asia.';
             setMessages((prev) => [
                 ...prev,
                 {
                     role: 'assistant',
-                    content: 'Sorry, something went wrong. Please try again or contact sales@igla.asia.',
+                    content: errorMessage,
                 },
             ]);
         } finally {

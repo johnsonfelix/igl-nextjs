@@ -9,16 +9,16 @@ import "swiper/css/navigation";
 
 export default function AboutPage() {
     const conferenceHighlights = [
-        { year: "2013", location: "Shanghai", description: "The foundation of trusted global connections was laid here." },
-        { year: "2014", location: "Vietnam", description: "New partnerships began as members expanded their reach together." },
-        { year: "2015", location: "Bangkok", description: "Stronger collaboration led to smarter logistics solutions worldwide." },
-        { year: "2016", location: "Guangzhou", description: "Diverse minds united under one roof to spark new opportunities." },
-        { year: "2017", location: "Thailand", description: "Celebrating mutual growth through meaningful business relationships." },
-        { year: "2018", location: "Malaysia", description: "A global exchange of ideas, deals, and long-term partnerships." },
-        { year: "2019", location: "Malaysia", description: "Creating value through trust, teamwork, and global cooperation." },
-        { year: "2023", location: "Bangkok", description: "Members came together to expand borders and build futures." },
-        { year: "2024", location: "Vietnam", description: "Driving progress in logistics through strategic collaboration." },
-        { year: "2025", location: "Bangkok", description: "Marking a decade of excellence, unity, and global success." },
+        { year: "2013", location: "Shanghai, China", description: "The foundation of trusted global connections was laid here." },
+        { year: "2014", location: "Ho Chi Minh, Vietnam", description: "New partnerships began as members expanded their reach together." },
+        { year: "2015", location: "Bangkok, Thailand", description: "Stronger collaboration led to smarter logistics solutions worldwide." },
+        { year: "2016", location: "Guangzhou, China", description: "Diverse minds united under one roof to spark new opportunities." },
+        { year: "2017", location: "Bangkok, Thailand", description: "Celebrating mutual growth through meaningful business relationships." },
+        { year: "2018", location: "Kuala Lumpur, Malaysia", description: "A global exchange of ideas, deals, and long-term partnerships." },
+        { year: "2019", location: "Kuala Lumpur, Malaysia", description: "Creating value through trust, teamwork, and global cooperation." },
+        { year: "2023", location: "Bangkok, Thailand", description: "Members came together to expand borders and build futures." },
+        { year: "2024", location: "Ho Chi Minh, Vietnam", description: "Driving progress in logistics through strategic collaboration." },
+        { year: "2025", location: "Bangkok, Thailand", description: "Marking a decade of excellence, unity, and global success." },
     ];
 
     return (
@@ -34,7 +34,7 @@ export default function AboutPage() {
                     <div className="text-center">
                         <h1 className="text-4xl md:text-6xl font-bold mb-6">About IGLA</h1>
                         <p className="text-xl md:text-2xl text-white/90 max-w-3xl mx-auto leading-relaxed">
-                            Trusted Global Logistics Alliance Since 2012
+                            Innovative Global Logistics Allianz Since 2012
                         </p>
                     </div>
                 </div>

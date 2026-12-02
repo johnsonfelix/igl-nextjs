@@ -5,11 +5,14 @@ import {
 } from '@aws-sdk/client-bedrock-runtime';
 import { prisma } from '@/app/lib/prisma';
 
+const accessKeyId = process.env.ACCESS_KEY_ID || process.env.NEXT_PUBLIC_ACCESS_KEY_ID || '';
+const secretAccessKey = process.env.SECRET_ACCESS_KEY || process.env.NEXT_PUBLIC_SECRET_ACCESS_KEY || '';
+
 const client = new BedrockRuntimeClient({
-    region: 'ap-south-1',
+    region: process.env.AWS_REGION || process.env.NEXT_PUBLIC_AWS_REGION || 'ap-south-1',
     credentials: {
-        accessKeyId: process.env.NEXT_PUBLIC_ACCESS_KEY_ID!,
-        secretAccessKey: process.env.NEXT_PUBLIC_SECRET_ACCESS_KEY!,
+        accessKeyId,
+        secretAccessKey,
     },
 });
 
@@ -239,6 +242,12 @@ interface ChatMessage {
 
 export async function POST(req: NextRequest) {
     try {
+        if (!accessKeyId || !secretAccessKey) {
+            return NextResponse.json(
+                { error: 'ZARA AI assistant is currently unavailable. Please contact sales@igla.asia for assistance.' },
+                { status: 503 }
+            );
+        }
         const body = await req.json();
         const messages: ChatMessage[] = body.messages;
 
@@ -316,8 +325,8 @@ Your behavior:
             fault: error.$fault,
         }));
         return NextResponse.json(
-            { error: error.message || 'Internal server error' },
-            { status: 500 }
+            { error: 'ZARA AI assistant is temporarily unavailable. Please try again shortly or contact sales@igla.asia.' },
+            { status: 503 }
         );
     }
 }

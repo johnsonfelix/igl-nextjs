@@ -178,6 +178,20 @@ export async function PUT(
     location = null,
   } = body;
 
+  let establishedDate: Date | null = null;
+  if (established) {
+    const str = String(established).trim();
+    if (/^\d{4}$/.test(str)) {
+      establishedDate = new Date(`${str}-01-01T00:00:00.000Z`);
+    } else {
+      const normalizedDateStr = str.replace(/\//g, '-');
+      const d = new Date(normalizedDateStr);
+      if (!isNaN(d.getTime())) {
+        establishedDate = d;
+      }
+    }
+  }
+
   try {
     const updated = await prisma.$transaction(async (tx) => {
       const updatedCompany = await tx.company.update({
@@ -185,16 +199,23 @@ export async function PUT(
         data: {
           name,
           website: website || null,
-          established: established || null,
-          size: size || null,
+          established: establishedDate,
+          size: size ? String(size).trim() : null,
           about: about || null,
         },
       });
 
       if (location) {
-        const locAddress = location.address || "N/A";
-        const locCity = location.city || "N/A";
-        const locCountry = location.country || "N/A";
+        const existingLoc = await tx.location.findFirst({ where: { companyId } });
+        const locAddress = (location.address && String(location.address).trim().length > 0)
+          ? String(location.address).trim()
+          : (existingLoc?.address || "N/A");
+        const locCity = (location.city && String(location.city).trim().length > 0)
+          ? String(location.city).trim()
+          : (existingLoc?.city || "N/A");
+        const locCountry = (location.country && String(location.country).trim().length > 0)
+          ? String(location.country).trim()
+          : (existingLoc?.country || "N/A");
 
         if (location.id) {
           await tx.location.upsert({
@@ -222,10 +243,9 @@ export async function PUT(
             },
           });
         } else {
-          const existing = await tx.location.findFirst({ where: { companyId } });
-          if (existing) {
+          if (existingLoc) {
             await tx.location.update({
-              where: { id: existing.id },
+              where: { id: existingLoc.id },
               data: {
                 address: locAddress,
                 city: locCity,
@@ -269,6 +289,6 @@ export async function PUT(
     if (err?.code === 'P2025') {
       return NextResponse.json({ error: 'Record not found' }, { status: 404 });
     }
-    return NextResponse.json({ error: err?.message || 'Server error' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to update company profile. Please verify your inputs.' }, { status: 500 });
   }
 }

@@ -36,16 +36,33 @@ export async function POST(req: Request) {
     }
 
     
+    let establishedDate: Date | null = null;
+    if (established) {
+      const str = String(established).trim();
+      if (/^\d{4}$/.test(str)) {
+        establishedDate = new Date(`${str}-01-01T00:00:00.000Z`);
+      } else {
+        const d = new Date(str.replace(/\//g, '-'));
+        if (!isNaN(d.getTime())) {
+          establishedDate = d;
+        }
+      }
+    }
+
+    const existingLoc = await prisma.location.findFirst({ where: { companyId: company.id } });
+
     const [updatedCompany, updatedUser] = await prisma.$transaction([
       
       prisma.company.update({
         where: { id: company.id },
         data: {
           website: website || null,
-          established: established ? new Date(established) : null,
+          established: establishedDate,
           size: size || null,
           about: about || null,
-          location: { update: { address: address || "" } },
+          location: existingLoc
+            ? { update: { address: address || "" } }
+            : { create: { address: address || "", city: "", country: "" } },
         },
       }),
       // 2. Update the User model with the new name and completion status

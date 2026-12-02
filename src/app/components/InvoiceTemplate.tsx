@@ -26,9 +26,11 @@ interface InvoiceProps {
     }>;
     totalAmount: number;
     currency?: string;
+    paymentStatus?: string;
 }
 
-export const InvoiceTemplate = ({ orderId, date, customerDetails, items, totalAmount, currency = 'USD' }: InvoiceProps) => {
+export const InvoiceTemplate = ({ orderId, date, customerDetails, items, totalAmount, currency = 'USD', paymentStatus }: InvoiceProps) => {
+    const isUnpaid = paymentStatus === 'PENDING' || paymentStatus === 'UNPAID';
     const baseTotal = items.reduce((acc, item) => acc + (item.total || 0), 0);
 
     const formatPrice = (amount: number) => {
@@ -68,6 +70,24 @@ export const InvoiceTemplate = ({ orderId, date, customerDetails, items, totalAm
                 lineHeight: '1.4',
             }}
         >
+            {isUnpaid && (
+                <div style={{
+                    backgroundColor: '#fef3c7',
+                    border: '2px solid #d97706',
+                    color: '#92400e',
+                    padding: '8px 16px',
+                    marginBottom: '12px',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    fontWeight: 'bold',
+                    fontSize: '14px',
+                    letterSpacing: '0.5px',
+                }}>
+                    <span>PROFORMA INVOICE</span>
+                    <span>STATUS: UNPAID (PAYMENT PENDING)</span>
+                </div>
+            )}
             {}
             <div style={{ display: 'flex', border: borderStyle, marginBottom: '16px' }}>
                 <div style={{ width: '33.33%', padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRight: borderStyle }}>
@@ -133,7 +153,7 @@ export const InvoiceTemplate = ({ orderId, date, customerDetails, items, totalAm
                 {}
                 <div style={{ width: '50%', border: borderStyle, display: 'flex', flexDirection: 'column' }}>
                     <div style={{ backgroundColor: darkBlue, padding: '8px 12px', fontWeight: 'bold', fontSize: '15px', color: '#ffffff' }}>
-                        Invoice Details
+                        {isUnpaid ? 'Proforma Invoice Details' : 'Invoice Details'}
                     </div>
                     <div style={{ padding: '12px', fontSize: '13px', flex: 1 }}>
                         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
@@ -162,6 +182,12 @@ export const InvoiceTemplate = ({ orderId, date, customerDetails, items, totalAm
                                 <tr>
                                     <td style={{ width: '110px', padding: '3px 0', color: '#475569' }}>Bill Date</td>
                                     <td style={{ fontWeight: 'bold', padding: '3px 0' }}>: {format(new Date(date), 'dd/MM/yyyy')}</td>
+                                </tr>
+                                <tr>
+                                    <td style={{ width: '110px', padding: '3px 0', color: '#475569' }}>Payment</td>
+                                    <td style={{ fontWeight: 'bold', padding: '3px 0', color: isUnpaid ? '#b45309' : '#15803d' }}>
+                                        : {isUnpaid ? 'UNPAID (Pending Confirmation)' : 'PAID'}
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>

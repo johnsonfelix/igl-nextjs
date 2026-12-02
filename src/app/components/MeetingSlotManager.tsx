@@ -41,8 +41,8 @@ interface CompanyOption {
 
 function formatTime(iso: string) {
     const d = new Date(iso);
-    const h = String(d.getHours()).padStart(2, '0');
-    const m = String(d.getMinutes()).padStart(2, '0');
+    const h = String(d.getUTCHours()).padStart(2, '0');
+    const m = String(d.getUTCMinutes()).padStart(2, '0');
     return `${h}:${m}`;
 }
 
@@ -51,6 +51,7 @@ function formatDate(iso: string) {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
+        timeZone: 'UTC',
     });
 }
 
@@ -134,8 +135,8 @@ export default function MeetingSlotManager({ eventId, onClose }: MeetingSlotMana
 
         setCreating(true);
         try {
-            const startISO = new Date(`${form.date}T${form.startTime}:00`).toISOString();
-            const endISO = new Date(`${form.date}T${form.endTime}:00`).toISOString();
+            const startISO = new Date(`${form.date}T${form.startTime}:00.000Z`).toISOString();
+            const endISO = new Date(`${form.date}T${form.endTime}:00.000Z`).toISOString();
 
             const res = await fetch(`/api/events/${eventId}/meetings`, {
                 method: 'POST',
@@ -249,8 +250,8 @@ export default function MeetingSlotManager({ eventId, onClose }: MeetingSlotMana
     
     const previewDuration = () => {
         if (!form.date || !form.startTime || !form.endTime || form.sessions < 1) return '';
-        const s = new Date(`${form.date}T${form.startTime}:00`);
-        const e = new Date(`${form.date}T${form.endTime}:00`);
+        const s = new Date(`${form.date}T${form.startTime}:00.000Z`);
+        const e = new Date(`${form.date}T${form.endTime}:00.000Z`);
         if (e <= s) return '';
         const totalMin = (e.getTime() - s.getTime()) / 60000;
         const perSession = Math.floor(totalMin / form.sessions);

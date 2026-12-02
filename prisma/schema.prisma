@@ -721,3 +721,13 @@ model EventReview {
   @@index([eventId])
 }
 
+model DeviceToken {
+  id        String   @id @default(cuid())
+  companyId String
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([companyId])
+}
+

@@ -39,10 +39,11 @@ const formatDate = (date?: string) =>
       year: 'numeric',
       month: 'short',
       day: 'numeric',
+      timeZone: 'UTC',
     })
     : '';
 const formatTime = (date?: string) =>
-  date ? new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) : '';
+  date ? new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' }) : '';
 
 export default function EventViewPage() {
   const params = useParams();
@@ -196,9 +197,9 @@ export default function EventViewPage() {
     if (/^\d{4}-\d{2}-\d{2}$/.test(String(value))) return String(value);
     const d = new Date(value);
     if (isNaN(d.getTime())) return '';
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(d.getUTCDate()).padStart(2, '0');
     return `${y}-${m}-${day}`;
   }
 
@@ -212,8 +213,8 @@ export default function EventViewPage() {
     }
     const d = new Date(value);
     if (isNaN(d.getTime())) return '';
-    const hh = String(d.getHours()).padStart(2, '0');
-    const mm = String(d.getMinutes()).padStart(2, '0');
+    const hh = String(d.getUTCHours()).padStart(2, '0');
+    const mm = String(d.getUTCMinutes()).padStart(2, '0');
     return `${hh}:${mm}`;
   }
 
@@ -246,12 +247,12 @@ export default function EventViewPage() {
       let fullEndTime = '';
 
       if (dateStr && startStr && endStr) {
-        const sDate = new Date(`${dateStr}T${startStr}:00`);
-        const eDate = new Date(`${dateStr}T${endStr}:00`);
+        const sDate = new Date(`${dateStr}T${startStr}:00.000Z`);
+        const eDate = new Date(`${dateStr}T${endStr}:00.000Z`);
 
         
         if (eDate < sDate) {
-          eDate.setDate(eDate.getDate() + 1);
+          eDate.setUTCDate(eDate.getUTCDate() + 1);
         }
 
         if (!isNaN(sDate.getTime()) && !isNaN(eDate.getTime())) {

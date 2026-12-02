@@ -26,6 +26,7 @@ import {
   Timer,
 } from "lucide-react";
 import EventCountdown from "@/components/EventCountdown";
+import PastEventsSection from "@/app/components/PastEventsSection";
 import { format, parseISO } from "date-fns";
 import { useCart, CartItem } from "./CartContext";
 import { useAuth } from "@/app/context/AuthContext";
@@ -2458,6 +2459,12 @@ function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
                 {}
                 <div>
                   <h2 className="text-xl font-bold text-gray-800 mb-6">Available Tickets</h2>
+                  {eventTickets.length === 0 ? (
+                    <div className="bg-gray-50 border border-dashed border-gray-200 rounded-xl p-10 text-center">
+                      <p className="text-gray-600 font-semibold">No tickets available yet.</p>
+                      <p className="text-sm text-gray-400 mt-1">Please check back later for ticket releases.</p>
+                    </div>
+                  ) : (
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {eventTickets
                       .sort((a, b) => {
@@ -2557,6 +2564,7 @@ function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
                         );
                       })}
                   </div>
+                  )}
                 </div>
 
 
@@ -2878,14 +2886,27 @@ function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
                     "Visibility in Networking Zones",
                     "Long-term Brand Recall",
                     "Global Brand Travel",
-                    "We run ads across the below given platforms:",
-                    "LINKEDIN, GOOGLE ADS, WHATAPP MARKETING, FACEBOOK, INSTAGRAM"
                   ].map((benefit, i) => (
                     <li key={i} className="flex items-start gap-3 text-[14px] text-gray-600 font-medium group">
                       <div className="mt-1 min-w-[6px] h-1.5 w-1.5 rounded-full bg-emerald-500 group-hover:bg-emerald-400 group-hover:scale-125 transition-all"></div>
                       <span className="group-hover:text-gray-900 transition-colors">{benefit}</span>
                     </li>
                   ))}
+                  <li className="flex items-start gap-3 text-[14px] text-gray-600 font-medium group">
+                    <div className="mt-1 min-w-[6px] h-1.5 w-1.5 rounded-full bg-emerald-500 group-hover:bg-emerald-400 group-hover:scale-125 transition-all"></div>
+                    <div>
+                      <span className="group-hover:text-gray-900 transition-colors block mb-2">
+                        We run targeted ad campaigns across major platforms:
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {["LinkedIn", "Google Ads", "WhatsApp Marketing", "Facebook", "Instagram"].map((platform) => (
+                          <span key={platform} className="px-2 py-0.5 bg-blue-50 text-[#004aad] text-[11px] font-semibold rounded-md border border-blue-100">
+                            {platform}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </li>
                 </ul>
               </div>
 
@@ -2912,6 +2933,10 @@ function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
         </div>
 
       </div >
+
+      <div className="mt-12">
+        <PastEventsSection />
+      </div>
 
       {}
 

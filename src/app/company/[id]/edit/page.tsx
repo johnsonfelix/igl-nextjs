@@ -64,7 +64,7 @@ const CompanyEditPage: React.FC<PageProps> = (_props) => {
           id: data.id,
           name: data.name ?? "",
           website: data.website ?? "",
-          established: data.established ?? "",
+          established: data.established ? String(data.established).slice(0, 10) : "",
           size: data.size ?? "",
           about: data.about ?? "",
           memberId: data.memberId ?? null,
@@ -131,10 +131,21 @@ const CompanyEditPage: React.FC<PageProps> = (_props) => {
     }
     setSaving(true);
     try {
+      let establishedIso: string | null = null;
+      if (company.established && company.established.trim()) {
+        const raw = company.established.trim();
+        const parsed = /^\d{4}$/.test(raw)
+          ? new Date(`${raw}-01-01T00:00:00.000Z`)
+          : new Date(raw.replace(/\//g, "-"));
+        if (!isNaN(parsed.getTime())) {
+          establishedIso = parsed.toISOString();
+        }
+      }
+
       const payload = {
         name: company.name,
         website: company.website || null,
-        established: company.established || null,
+        established: establishedIso,
         size: company.size || null,
         about: company.about || null,
         location: company.location || null,
@@ -186,12 +197,12 @@ const CompanyEditPage: React.FC<PageProps> = (_props) => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium">Established (YYYY-MM-DD)</label>
+              <label className="block text-sm font-medium">Established</label>
               <input
+                type="date"
                 value={company.established ?? ""}
                 onChange={(e) => handleChange("established", e.target.value)}
                 className="mt-1 block w-full border rounded p-2"
-                placeholder="2020-01-01"
               />
             </div>
           </div>

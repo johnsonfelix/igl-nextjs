@@ -90,15 +90,42 @@ export default function TestimonialsSection() {
                         >
                             {TESTIMONIALS.map((testimonial) => (
                                 <SwiperSlide key={testimonial.id}>
-                                    <div className="h-[400px] relative w-full flex items-center justify-center transition-transform hover:scale-105 duration-300">
-                                        <Image
-                                            src={testimonial.image}
-                                            alt={testimonial.name}
-                                            fill
-                                            className="object-contain drop-shadow-2xl rounded-2xl"
-                                            sizes="(max-width: 768px) 100vw, 50vw"
-                                        />
-                                    </div>
+                                    <article className="bg-white/95 backdrop-blur-md rounded-2xl p-8 md:p-10 shadow-2xl border border-white/20 flex flex-col justify-between min-h-[340px]">
+                                        <div>
+                                            <div className="flex items-center justify-between mb-6">
+                                                <div className="w-12 h-12 rounded-xl bg-[#2d5a4a]/10 flex items-center justify-center text-[#2d5a4a]">
+                                                    <Quote size={24} />
+                                                </div>
+                                                <div className="flex gap-1 text-amber-400" aria-label="5 out of 5 stars">
+                                                    {[...Array(5)].map((_, idx) => (
+                                                        <Star key={idx} size={16} fill="currentColor" />
+                                                    ))}
+                                                </div>
+                                            </div>
+                                            <blockquote className="text-gray-700 text-base md:text-lg leading-relaxed mb-8 font-normal">
+                                                &ldquo;{testimonial.description}&rdquo;
+                                            </blockquote>
+                                        </div>
+                                        <div className="flex items-center gap-4 pt-6 border-t border-gray-100">
+                                            <div className="relative w-14 h-14 rounded-full overflow-hidden border-2 border-[#c6ff00] shrink-0 bg-gray-100">
+                                                <Image
+                                                    src={testimonial.image}
+                                                    alt={`${testimonial.name} - ${testimonial.role}`}
+                                                    fill
+                                                    className="object-cover"
+                                                    sizes="56px"
+                                                />
+                                            </div>
+                                            <div>
+                                                <h3 className="font-bold text-gray-900 text-base tracking-wide">
+                                                    {testimonial.name}
+                                                </h3>
+                                                <p className="text-sm text-[#2d5a4a] font-medium">
+                                                    {testimonial.role}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </article>
                                 </SwiperSlide>
                             ))}
                         </Swiper>

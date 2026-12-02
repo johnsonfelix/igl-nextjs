@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/app/lib/prisma";
+import { getAuthenticatedUser } from "@/app/lib/auth";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -36,6 +37,14 @@ export async function GET(req: Request) {
 
 
 export async function POST(req: Request) {
+  const authUser = await getAuthenticatedUser(req);
+  if (!authUser) {
+    return NextResponse.json(
+      { error: "Authentication required. Please log in to post an inquiry." },
+      { status: 401 }
+    );
+  }
+
   const body = await req.json();
 
   

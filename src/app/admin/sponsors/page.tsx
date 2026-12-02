@@ -420,9 +420,9 @@ export default function SponsorsPage() {
                 Add Sponsor
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-full sm:w-[420px]">
-              <div className="space-y-6 p-4">
-                <SheetHeader className="border-b pb-4">
+            <SheetContent side="right" className="w-full sm:w-[420px] flex flex-col h-full p-0 overflow-hidden">
+              <div className="p-6 border-b shrink-0 bg-white">
+                <SheetHeader>
                   <SheetTitle className="text-xl font-bold text-gray-900">
                     {editingId ? "Edit Sponsor" : "Add New Sponsor"}
                   </SheetTitle>
@@ -430,8 +430,9 @@ export default function SponsorsPage() {
                     {editingId ? "Update the sponsor details below." : "Enter details for the new sponsor."}
                   </SheetDescription>
                 </SheetHeader>
+              </div>
 
-                <div className="space-y-5">
+              <div className="flex-1 overflow-y-auto p-6 space-y-5">
                   <div className="space-y-2">
                     <Label className="text-gray-700 font-medium">Name <span className="text-red-500">*</span></Label>
                     <Input
@@ -570,13 +571,25 @@ export default function SponsorsPage() {
                       )}
                     </div>
                   </div>
+              </div>
 
-                  <div className="pt-4">
-                    <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white" onClick={handleSubmit} disabled={saving}>
-                      {saving ? "Saving..." : editingId ? "Update Sponsor" : "Save Sponsor"}
-                    </Button>
-                  </div>
-                </div>
+              <div className="p-4 border-t bg-white shrink-0 flex items-center gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => setFormOpen(false)}
+                  disabled={saving}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
+                  onClick={handleSubmit}
+                  disabled={saving}
+                >
+                  {saving ? "Saving..." : editingId ? "Update Sponsor" : "Save Sponsor"}
+                </Button>
               </div>
             </SheetContent>
           </Sheet>

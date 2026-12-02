@@ -223,9 +223,15 @@ export default function InquiryBoardPage() {
                             </div>
                             <div className="flex flex-wrap items-center gap-4">
                                 <h2 className="text-3xl font-bold text-gray-800">Latest Inquiries</h2>
-                                <Link href="/inquiry/new" className="inline-flex items-center gap-2 bg-[#004aad] hover:bg-[#4a8a52] text-white px-5 py-2 rounded-full font-bold text-sm shadow-md transition-all">
-                                    <span>+</span> Post New Inquiry
-                                </Link>
+                                {user ? (
+                                    <Link href="/inquiry/new" className="inline-flex items-center gap-2 bg-[#004aad] hover:bg-[#4a8a52] text-white px-5 py-2 rounded-full font-bold text-sm shadow-md transition-all">
+                                        <span>+</span> Post New Inquiry
+                                    </Link>
+                                ) : (
+                                    <Link href="/company/login" className="inline-flex items-center gap-2 bg-[#004aad] hover:bg-[#4a8a52] text-white px-5 py-2 rounded-full font-bold text-sm shadow-md transition-all">
+                                        <span>+</span> Login to Post Inquiry
+                                    </Link>
+                                )}
                             </div>
                         </div>
                         <div className="hidden md:block text-sm text-gray-500">

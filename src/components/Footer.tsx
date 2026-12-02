@@ -23,7 +23,7 @@ export default function Footer() {
             <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
                 <div>
                     <Image src="/images/logo.png" alt="IGLA" width={150} height={60} className="mb-6 bg-white p-2 rounded" />
-                    <p className="text-white/80 mb-6 text-sm leading-relaxed">Connecting Freight Forwarders Across World</p>
+                    <p className="text-white/80 mb-6 text-sm leading-relaxed">Connecting Freight Forwarders Across the World</p>
                     <div className="flex flex-col space-y-2 mb-6 text-sm text-white/80">
                         <Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link>
                         <Link href="/cookies-policy" className="hover:text-white transition-colors">Cookies Policy</Link>
@@ -46,9 +46,9 @@ export default function Footer() {
                 </div>
                 <div>
                     <h4 className="font-bold text-lg mb-6">Get in touch</h4>
-                    <p className="text-white/80 mb-4 text-sm">Contact Headedquarters for more details</p>
+                    <p className="text-white/80 mb-4 text-sm">Contact Headquarters for more details</p>
                     {}
-                    <p className="text-white/80 mb-6 flex items-center gap-2"><Mail className="w-4 h-4" /> sales@igla.asia</p>
+                    <p className="text-white/80 mb-6 flex items-center gap-2"><Mail className="w-4 h-4" /> <a href="mailto:sales@igla.asia" className="hover:text-white hover:underline transition-colors">sales@igla.asia</a></p>
                     <Link href="/membership/become-member" className="bg-white text-[#004aad] px-6 py-3 rounded-full font-bold inline-block hover:bg-gray-100 transition-colors shadow-lg">Become a Member</Link>
                 </div>
                 <div>

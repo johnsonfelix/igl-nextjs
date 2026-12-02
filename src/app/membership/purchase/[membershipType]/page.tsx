@@ -3,7 +3,7 @@
 import type { NextPage } from 'next';
 import { useParams, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { ShieldCheck, CreditCard, Calendar, Lock, Building, Check, LockKeyhole, Loader, LogIn, Printer, Download } from 'lucide-react';
+import { ShieldCheck, CreditCard, Calendar, Lock, Building, Check, LockKeyhole, Loader, LogIn, Printer, Download, Clock } from 'lucide-react';
 import { useAuth } from '@/app/context/AuthContext'; 
 import Link from 'next/link';
 import { InvoiceTemplate } from '@/app/components/InvoiceTemplate';
@@ -184,6 +184,37 @@ const PurchasePage: NextPage = () => {
     );
   }
 
+  if (!user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
+        <div className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-gray-100 p-8 text-center">
+          <div className="w-16 h-16 bg-blue-50 text-[#004aad] rounded-full flex items-center justify-center mx-auto mb-5">
+            <LockKeyhole className="w-8 h-8" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Login Required</h2>
+          <p className="text-gray-600 text-sm mb-6">
+            You must be logged in to your company account to purchase a membership plan.
+          </p>
+          <div className="flex flex-col gap-3">
+            <Link
+              href="/company/login"
+              className="w-full inline-flex items-center justify-center gap-2 bg-[#004aad] hover:bg-[#003882] text-white font-bold py-3 px-6 rounded-xl transition-colors shadow-md"
+            >
+              <LogIn className="w-4 h-4" />
+              Go to Login
+            </Link>
+            <Link
+              href="/membership"
+              className="text-sm text-gray-500 hover:text-gray-800 font-medium"
+            >
+              Back to Membership Plans
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
 
 
   if (loadingPlans) {
@@ -219,16 +250,30 @@ const PurchasePage: NextPage = () => {
   }
 
   if (orderConfirmed && invoiceData) {
+    const isPendingPayment = invoiceData.status === 'PENDING' || invoiceData.offlinePayment || paymentMethod === 'offline';
+
     return (
       <div className="bg-gray-50 min-h-screen font-sans py-8">
         <div className="w-full max-w-5xl mx-auto p-4 md:p-8 bg-white shadow-xl rounded-xl">
-          <div className="bg-green-50 border border-green-200 rounded-lg p-6 text-center mb-8">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 text-green-600">
-              <Check className="w-8 h-8" />
+          {isPendingPayment ? (
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-6 text-center mb-8">
+              <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4 text-amber-600">
+                <Clock className="w-8 h-8" />
+              </div>
+              <h2 className="text-xl font-bold text-amber-900 mb-2">Payment Pending</h2>
+              <p className="text-sm text-amber-800">
+                Your order has been recorded and is awaiting payment confirmation by IGLA. Below is your unpaid proforma invoice.
+              </p>
             </div>
-            <h2 className="text-xl font-bold text-green-800 mb-2">Order Confirmed!</h2>
-            <p className="text-sm text-green-700">Thank you for your purchase. Please download your invoice below.</p>
-          </div>
+          ) : (
+            <div className="bg-green-50 border border-green-200 rounded-lg p-6 text-center mb-8">
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 text-green-600">
+                <Check className="w-8 h-8" />
+              </div>
+              <h2 className="text-xl font-bold text-green-800 mb-2">Order Confirmed!</h2>
+              <p className="text-sm text-green-700">Thank you for your purchase. Please download your invoice below.</p>
+            </div>
+          )}
 
           <div className="flex flex-col gap-6 items-center">
             <button
@@ -239,9 +284,10 @@ const PurchasePage: NextPage = () => {
                 
                 const html2pdf = (await import('html2pdf.js')).default;
 
+                const prefix = isPendingPayment ? 'Proforma_Invoice' : 'Invoice';
                 const opt = {
                   margin: 0,
-                  filename: `Invoice_${invoiceData.invoiceNumber ? `IGLA${10000 + invoiceData.invoiceNumber}` : invoiceData.id}.pdf`,
+                  filename: `${prefix}_${invoiceData.invoiceNumber ? `IGLA${10000 + invoiceData.invoiceNumber}` : invoiceData.id}.pdf`,
                   image: { type: 'jpeg', quality: 0.98 } as any,
                   html2canvas: { scale: 2, useCORS: true },
                   jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
@@ -251,7 +297,7 @@ const PurchasePage: NextPage = () => {
               }}
               className="flex items-center gap-2 bg-[#004aad] text-white px-8 py-3 rounded-md font-bold hover:bg-[#00317a] shadow-lg transition-transform active:scale-95 text-lg"
             >
-              <Download className="w-5 h-5" /> Download Invoice PDF
+              <Download className="w-5 h-5" /> {isPendingPayment ? 'Download Proforma Invoice PDF' : 'Download Invoice PDF'}
             </button>
 
             {}
@@ -260,6 +306,7 @@ const PurchasePage: NextPage = () => {
                 <InvoiceTemplate
                   orderId={invoiceData.invoiceNumber ? `IGLA${10000 + invoiceData.invoiceNumber}` : invoiceData.id}
                   date={invoiceData.createdAt || new Date()}
+                  paymentStatus={isPendingPayment ? 'PENDING' : 'COMPLETED'}
                   customerDetails={{
                     name: user?.name || user?.email || 'Valued Customer',
                     email: user?.email || '',

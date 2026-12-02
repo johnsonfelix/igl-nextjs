@@ -171,13 +171,19 @@ export default function StatisticsClient({ initialTotalVisits }: { initialTotalV
     const [stats, setStats] = useState<StatsData | null>(null);
     const [loading, setLoading] = useState(true);
     const [days, setDays] = useState(30);
+    const [fromDate, setFromDate] = useState('');
+    const [toDate, setToDate] = useState('');
+    const [useCustomRange, setUseCustomRange] = useState(false);
     const [refreshing, setRefreshing] = useState(false);
 
     const fetchStats = async (showRefresh = false) => {
         if (showRefresh) setRefreshing(true);
         else setLoading(true);
         try {
-            const res = await fetch(`/api/analytics/stats?days=${days}`);
+            const query = useCustomRange && fromDate
+                ? `/api/analytics/stats?from=${encodeURIComponent(fromDate)}${toDate ? `&to=${encodeURIComponent(toDate)}` : ''}`
+                : `/api/analytics/stats?days=${days}`;
+            const res = await fetch(query);
             if (!res.ok) throw new Error('Failed');
             const data = await res.json();
             setStats(data);
@@ -189,13 +195,13 @@ export default function StatisticsClient({ initialTotalVisits }: { initialTotalV
         }
     };
 
-    useEffect(() => { fetchStats(); }, [days]);
+    useEffect(() => { fetchStats(); }, [days, useCustomRange, fromDate, toDate]);
 
     
     useEffect(() => {
         const interval = setInterval(() => fetchStats(true), 30000);
         return () => clearInterval(interval);
-    }, [days]);
+    }, [days, useCustomRange, fromDate, toDate]);
 
     const kpis = stats ? [
         { label: 'Total Page Views', value: stats.totalVisits.toLocaleString(), icon: <Eye size={22} />, color: 'bg-blue-50 text-blue-600', ring: 'ring-blue-100' },
@@ -215,12 +221,47 @@ export default function StatisticsClient({ initialTotalVisits }: { initialTotalV
                         <p className="text-gray-500 text-sm mt-0.5">Monitor your website visitors and engagement</p>
                     </div>
                 </div>
-                <div className="flex items-center gap-3">
-                    {}
+                <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-1.5 shadow-sm">
+                        <Calendar size={15} className="text-gray-400" />
+                        <input
+                            type="date"
+                            value={fromDate}
+                            onChange={(e) => {
+                                setFromDate(e.target.value);
+                                if (e.target.value) setUseCustomRange(true);
+                            }}
+                            aria-label="From date"
+                            className="text-xs text-gray-700 outline-none bg-transparent"
+                        />
+                        <span className="text-xs text-gray-400">to</span>
+                        <input
+                            type="date"
+                            value={toDate}
+                            onChange={(e) => {
+                                setToDate(e.target.value);
+                                if (fromDate) setUseCustomRange(true);
+                            }}
+                            aria-label="To date"
+                            className="text-xs text-gray-700 outline-none bg-transparent"
+                        />
+                        {useCustomRange && (
+                            <button
+                                onClick={() => {
+                                    setFromDate('');
+                                    setToDate('');
+                                    setUseCustomRange(false);
+                                }}
+                                className="text-xs text-blue-600 hover:underline font-medium ml-1"
+                            >
+                                Reset
+                            </button>
+                        )}
+                    </div>
                     <div className="flex bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
                         {[7, 30, 90].map(d => (
-                            <button key={d} onClick={() => setDays(d)}
-                                className={`px-4 py-2 text-sm font-medium transition-all ${days === d
+                            <button key={d} onClick={() => { setUseCustomRange(false); setDays(d); }}
+                                className={`px-4 py-2 text-sm font-medium transition-all ${!useCustomRange && days === d
                                     ? 'bg-blue-600 text-white shadow-inner'
                                     : 'text-gray-600 hover:bg-gray-50'
                                     }`}>

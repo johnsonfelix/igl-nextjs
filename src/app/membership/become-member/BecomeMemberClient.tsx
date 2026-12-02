@@ -404,6 +404,27 @@ export default function BecomeMemberClient({ plans }: { plans: Plan[] }) {
           ))}
         </div>
       </section>
+
+      <section className="pt-8 border-t border-slate-200">
+        <div className="text-center mb-6">
+          <h2 className="text-xl font-bold text-slate-800">Our Member Companies</h2>
+          <p className="text-sm text-slate-500 mt-1">Trusted by leading freight forwarders and logistics partners worldwide</p>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 items-center">
+          {[
+            '/images/Member2.png',
+            '/images/Member3.jpg',
+            '/images/Member4.jpg',
+            '/images/Member5.jpg',
+            '/images/Member6.png',
+            '/images/Member7.png',
+          ].map((src, idx) => (
+            <div key={idx} className="bg-white rounded-xl border border-slate-100 p-4 h-24 flex items-center justify-center shadow-sm hover:shadow-md transition-shadow">
+              <img src={src} alt={`IGLA Member ${idx + 1}`} className="max-h-14 w-auto object-contain" />
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

@@ -4,8 +4,9 @@ import { useState, useEffect, ChangeEvent, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/app/context/AuthContext';
 import CityAutocompleteField from '@/app/components/CityAutocompleteField';
+import Link from 'next/link';
 import {
-    AlertTriangle, CheckCircle, Send, Package, Anchor, Plane, Truck, Calendar, User, Mail, Phone, Hash, FileText, Receipt, ClipboardList
+    AlertTriangle, CheckCircle, Send, Package, Anchor, Plane, Truck, Calendar, User, Mail, Phone, Hash, FileText, Receipt, ClipboardList, LockKeyhole, LogIn
 } from 'lucide-react';
 
 
@@ -38,7 +39,7 @@ const FormInput = ({ label, value, onChange, icon: Icon, required = false, ...pr
 
 export default function NewInquiryPage() {
     const router = useRouter();
-    const { user } = useAuth();
+    const { user, loading: authLoading } = useAuth();
 
     
     const [from, setFrom] = useState('');
@@ -131,6 +132,42 @@ export default function NewInquiryPage() {
     const sectionHeader = (title: string) => (
         <h2 className="text-xl font-bold text-gray-800 mt-8 mb-4 border-b pb-2">{title}</h2>
     );
+
+    if (authLoading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-gray-50">
+                <div className="text-gray-500 font-medium">Loading...</div>
+            </div>
+        );
+    }
+
+    if (!user) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
+                <div className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-gray-100 p-8 text-center">
+                    <div className="w-16 h-16 bg-blue-50 text-[#004aad] rounded-full flex items-center justify-center mx-auto mb-5">
+                        <LockKeyhole className="w-8 h-8" />
+                    </div>
+                    <h2 className="text-2xl font-bold text-gray-900 mb-2">Login Required</h2>
+                    <p className="text-gray-600 text-sm mb-6">
+                        Please log in to your company account to post a new freight inquiry.
+                    </p>
+                    <div className="flex flex-col gap-3">
+                        <Link
+                            href="/company/login"
+                            className="w-full inline-flex items-center justify-center gap-2 bg-[#004aad] hover:bg-[#003882] text-white font-bold py-3 px-6 rounded-xl transition-colors shadow-md"
+                        >
+                            <LogIn className="w-4 h-4" />
+                            Go to Login
+                        </Link>
+                        <Link href="/inquiry" className="text-sm text-gray-500 hover:text-gray-800 font-medium">
+                            Back to Inquiries
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="bg-gray-50 min-h-screen">

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/app/lib/prisma";
+import { getAuthenticatedUser } from "@/app/lib/auth";
 
 type PaymentPayload = {
   provider?: string;
@@ -20,6 +21,14 @@ type OfferScope =
 export async function POST(req: NextRequest) {
 
   try {
+    const authUser = await getAuthenticatedUser(req);
+    if (!authUser) {
+      return NextResponse.json(
+        { error: "Authentication required. Please log in to purchase a membership." },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json();
     const {
       companyId,

@@ -2,9 +2,11 @@
 
 import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Search, MapPin, Building, Award, Star, TrendingUp, CheckCircle } from 'lucide-react';
+import { useAuth } from '@/app/context/AuthContext';
+import toast from 'react-hot-toast';
 
 
 interface Media { id: number; url: string; }
@@ -126,12 +128,19 @@ function CompaniesListContent() {
 
   
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
 
   useEffect(() => {
-    if (searchParams.get('action') === 'report') {
-      setIsReportModalOpen(true);
+    if (!authLoading && searchParams.get('action') === 'report') {
+      if (user) {
+        setIsReportModalOpen(true);
+      } else {
+        toast.error('Please log in to submit a report.');
+        router.push('/company/login');
+      }
     }
-  }, [searchParams]);
+  }, [searchParams, user, authLoading, router]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -350,7 +359,14 @@ function CompaniesListContent() {
                 </div>
                 <p className="text-sm text-white/95 leading-relaxed">Help maintain network integrity by reporting suspicious companies or activities.</p>
                 <button
-                  onClick={() => setIsReportModalOpen(true)}
+                  onClick={() => {
+                    if (!user) {
+                      toast.error('Please log in to submit a report.');
+                      router.push('/company/login');
+                      return;
+                    }
+                    setIsReportModalOpen(true);
+                  }}
                   className="w-full mt-5 rounded-xl bg-white text-gray-800 py-3 text-sm font-bold hover:bg-gray-50 transition-all shadow-lg hover:shadow-xl hover:translate-y-[-2px]"
                 >
                   Submit Report

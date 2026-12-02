@@ -75,7 +75,7 @@ export default function SecurePayPage() {
 
                             <ul className="space-y-4 mb-10">
                                 <li className="flex items-start border-b border-gray-100 pb-3">
-                                    <span className="text-[#004aad] font-bold text-3xl">Up to USD 20,000</span>
+                                    <span className="text-[#004aad] font-bold text-3xl">Up to USD 25,000</span>
                                 </li>
                                 {}
                             </ul>
@@ -196,7 +196,7 @@ export default function SecurePayPage() {
                                     </p>
                                     <button
                                         type="submit"
-                                        className="bg-gray-800 text-white px-8 py-3 rounded-full font-medium hover:bg-black transition-colors shadow-lg flex items-center gap-2"
+                                        className="bg-gray-800 text-white px-8 py-3 rounded-full font-medium hover:bg-black transition-colors shadow-lg flex items-center gap-2 whitespace-nowrap shrink-0"
                                     >
                                         <Mail className="w-4 h-4" />
                                         Submit request

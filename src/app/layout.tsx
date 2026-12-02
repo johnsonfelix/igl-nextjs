@@ -27,7 +27,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "IGLA - Global Logistics Alliance",
+  title: "IGLA - Innovative Global Logistics Allianz",
   description: "The premier network for logistics professionals",
   icons: {
     icon: '/images/favicon.png',

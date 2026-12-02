@@ -19,7 +19,7 @@ export async function GET(request: Request) {
     const city = params.get('city') ?? undefined;
     const port = params.get('port') ?? undefined;
 
-    const limit = Math.min(100, Number(params.get('limit') ?? '25'));
+    const limit = Math.min(100, Number(params.get('limit') ?? '100'));
     const offset = Math.max(0, Number(params.get('offset') ?? '0'));
 
     
@@ -57,15 +57,24 @@ export async function GET(request: Request) {
       where.isActive = true;
     }
 
-    if (companyName) where.name = { contains: companyName, mode: 'insensitive' };
+    if (companyName) {
+      where.OR = [
+        { name: { contains: companyName, mode: 'insensitive' } },
+        { location: { country: { contains: companyName, mode: 'insensitive' } } },
+        { location: { city: { contains: companyName, mode: 'insensitive' } } },
+      ];
+    }
     if (memberId) where.memberId = { contains: memberId, mode: 'insensitive' };
     if (memberType) where.memberType = { equals: memberType, mode: 'insensitive' };
 
     
     const locationWhere: any = {};
-    if (country && country !== 'All') locationWhere.country = { equals: country, mode: 'insensitive' };
-    if (city) locationWhere.city = { contains: city, mode: 'insensitive' };
-    if (port) locationWhere.port = { contains: port, mode: 'insensitive' };
+    if (country && country !== 'All') locationWhere.country = { contains: country.trim(), mode: 'insensitive' };
+    if (city && city !== 'All Cities') locationWhere.city = { contains: city.trim(), mode: 'insensitive' };
+    if (port) locationWhere.port = { contains: port.trim(), mode: 'insensitive' };
+    if (Object.keys(locationWhere).length > 0) {
+      where.location = { ...where.location, ...locationWhere };
+    }
 
     
     const [total, companies] = await prisma.$transaction([
@@ -93,11 +102,20 @@ export async function GET(request: Request) {
       }),
     ]);
 
+    // Deduplicate near-duplicate / duplicate records by normalized company name
+    const seenNames = new Set<string>();
+    const deduplicatedCompanies = companies.filter((c) => {
+      const norm = (c.name || '').trim().toLowerCase();
+      if (!norm || seenNames.has(norm)) return false;
+      seenNames.add(norm);
+      return true;
+    });
+
     return NextResponse.json({
-      data: companies,
-      total,
+      data: deduplicatedCompanies,
+      total: deduplicatedCompanies.length,
       page: Math.floor(offset / limit) + 1,
-      totalPages: Math.ceil(total / limit),
+      totalPages: Math.ceil(deduplicatedCompanies.length / limit),
     });
   } catch (error) {
     console.error('API /api/companies/search error:', error);

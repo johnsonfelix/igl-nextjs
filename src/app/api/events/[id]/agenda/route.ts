@@ -63,8 +63,8 @@ export async function POST(req: NextRequest) {
     } else {
       
       
-      const startIso = `${date}T${normalizeTime(startTime)}`;
-      const endIso = `${date}T${normalizeTime(endTime)}`;
+      const startIso = `${date}T${normalizeTime(startTime)}Z`;
+      const endIso = `${date}T${normalizeTime(endTime)}Z`;
       parsedStart = new Date(startIso);
       parsedEnd = new Date(endIso);
     }

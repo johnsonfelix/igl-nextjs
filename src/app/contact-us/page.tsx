@@ -79,9 +79,9 @@ export default function ContactUs() {
                             <p className="text-gray-500 text-sm mb-6">Follow us on social media</p>
 
                             <div className="flex items-center justify-center gap-4 mb-6">
-                                <a href="https://www.facebook.com/profile.php?id=61577474642854" target="_blank" className="p-2 bg-gray-50 hover:bg-[#1877F2] hover:text-white rounded-lg transition-colors text-gray-600"><Facebook size={20} /></a>
-                                <a href="https://www.instagram.com/igla.asia?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" className="p-2 bg-gray-50 hover:bg-[#E4405F] hover:text-white rounded-lg transition-colors text-gray-600"><Instagram size={20} /></a>
-                                <a href="https://www.linkedin.com/company/igla-innovative-global-logistics-allianz" target="_blank" className="p-2 bg-gray-50 hover:bg-[#0077B5] hover:text-white rounded-lg transition-colors text-gray-600"><Linkedin size={20} /></a>
+                                <a href="https://www.facebook.com/people/IGLA-Innovative-Global-Logistics-Allianz/61577474642854/" target="_blank" rel="noopener noreferrer" className="p-2 bg-gray-50 hover:bg-[#1877F2] hover:text-white rounded-lg transition-colors text-gray-600"><Facebook size={20} /></a>
+                                <a href="https://www.instagram.com/igla.asia/" target="_blank" rel="noopener noreferrer" className="p-2 bg-gray-50 hover:bg-[#E4405F] hover:text-white rounded-lg transition-colors text-gray-600"><Instagram size={20} /></a>
+                                <a href="https://www.linkedin.com/company/igla-innovative-global-logistics-allianz/" target="_blank" rel="noopener noreferrer" className="p-2 bg-gray-50 hover:bg-[#0077B5] hover:text-white rounded-lg transition-colors text-gray-600"><Linkedin size={20} /></a>
                             </div>
 
                             <WeChatBadge />

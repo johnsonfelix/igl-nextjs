@@ -360,11 +360,49 @@ export default function AdminCreateCompanyPage() {
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Services Offered</label>
-                                <textarea
+                                <label className="block text-sm font-medium text-gray-700 mb-2">Services Offered</label>
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
+                                    {[
+                                        "Air Freight",
+                                        "Ocean Freight (FCL/LCL)",
+                                        "Road & Rail Transport",
+                                        "Customs Clearance",
+                                        "Warehousing & Distribution",
+                                        "Project Cargo",
+                                        "Dangerous Goods",
+                                        "Marine Insurance",
+                                        "Consolidation",
+                                    ].map((service) => {
+                                        const selectedList = formData.servicesOffered
+                                            .split(",")
+                                            .map((s) => s.trim())
+                                            .filter(Boolean);
+                                        const isChecked = selectedList.includes(service);
+                                        return (
+                                            <label
+                                                key={service}
+                                                className={`flex items-center gap-2 p-2 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${isChecked ? "bg-indigo-50 border-indigo-400 text-indigo-800" : "bg-white border-gray-200 text-gray-700 hover:bg-gray-50"}`}
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    checked={isChecked}
+                                                    onChange={() => {
+                                                        const next = isChecked
+                                                            ? selectedList.filter((s) => s !== service)
+                                                            : [...selectedList, service];
+                                                        setFormData((prev) => ({ ...prev, servicesOffered: next.join(", ") }));
+                                                    }}
+                                                    className="rounded text-indigo-600"
+                                                />
+                                                <span>{service}</span>
+                                            </label>
+                                        );
+                                    })}
+                                </div>
+                                <input
+                                    type="text"
                                     name="servicesOffered"
-                                    rows={3}
-                                    placeholder="List the services offered..."
+                                    placeholder="Selected services or add custom services (comma-separated)..."
                                     value={formData.servicesOffered}
                                     onChange={handleChange}
                                     className="w-full rounded-lg border border-gray-300 p-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
@@ -506,10 +544,16 @@ export default function AdminCreateCompanyPage() {
                         <textarea
                             name="about"
                             rows={6}
+                            maxLength={2500}
                             value={formData.about}
                             onChange={handleChange}
                             className="w-full rounded-lg border border-gray-300 p-2 text-sm focus:ring-indigo-500 focus:border-indigo-500"
                         />
+                        <div className="flex justify-end mt-1">
+                            <span className={`text-xs ${formData.about.length >= 2500 ? 'text-red-600 font-semibold' : 'text-gray-400'}`}>
+                                {formData.about.length} / 2,500 characters
+                            </span>
+                        </div>
                     </div>
 
                     <div className="flex justify-end pt-6">

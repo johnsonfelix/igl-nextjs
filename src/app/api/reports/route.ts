@@ -1,10 +1,17 @@
 import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import prisma from '@/app/lib/prisma';
+import { getAuthenticatedUser } from '@/app/lib/auth';
 
 export async function POST(request: Request) {
     try {
+        const authUser = await getAuthenticatedUser(request);
+        if (!authUser) {
+            return NextResponse.json(
+                { error: 'Authentication required. Please log in to submit a report.' },
+                { status: 401 }
+            );
+        }
+
         const body = await request.json();
         const { companyId, reason } = body;
 

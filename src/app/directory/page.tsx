@@ -78,8 +78,9 @@ const MembershipBadge = ({ type, isVerified }: { type?: string, isVerified?: boo
 
 export default function CompaniesListPage() {
   const [companies, setCompanies] = useState<Company[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [searchValidationError, setSearchValidationError] = useState<string | null>(null);
   const [membershipPlans, setMembershipPlans] = useState<MembershipPlan[]>([]); 
 
   
@@ -169,13 +170,28 @@ export default function CompaniesListPage() {
 
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
-    
+    setSearchValidationError(null);
     setCountry('All');
     setCity('');
     setCompanyName('');
     setMemberId('');
     setPort('');
     setCurrentPage(1);
+  };
+
+  const isSearchEmpty =
+    (activeTab === 'Company Name' && !companyName.trim()) ||
+    (activeTab === 'Member ID' && !memberId.trim());
+
+  const handleManualSearch = () => {
+    if (isSearchEmpty) {
+      setSearchValidationError(
+        activeTab === 'Company Name' ? 'Enter a company name' : 'Enter a member ID'
+      );
+      return;
+    }
+    setSearchValidationError(null);
+    fetchCompanies();
   };
 
   const countryOptions = useMemo(() => ['All', 'India', 'United States', 'China', 'United Kingdom'], []);
@@ -229,13 +245,17 @@ export default function CompaniesListPage() {
               {renderSearchInputs()}
             </div>
             <button
-              onClick={fetchCompanies}
-              className="group flex h-12 px-6 items-center justify-center gap-2 rounded-xl bg-[#004aad] text-white hover:bg-[#4a8a52] transition-all shadow-lg shadow-green-200 hover:shadow-xl hover:translate-y-[-2px] focus:outline-none focus:ring-4 focus:ring-green-100 font-bold"
+              onClick={handleManualSearch}
+              disabled={isSearchEmpty}
+              className="group flex h-12 px-6 items-center justify-center gap-2 rounded-xl bg-[#004aad] text-white hover:bg-[#4a8a52] disabled:bg-gray-300 disabled:cursor-not-allowed transition-all shadow-lg shadow-green-200 hover:shadow-xl hover:translate-y-[-2px] disabled:shadow-none disabled:translate-y-0 focus:outline-none focus:ring-4 focus:ring-green-100 font-bold"
             >
               <Search size={20} className="group-hover:rotate-90 transition-transform" />
               <span className="hidden md:inline">Search</span>
             </button>
           </div>
+          {searchValidationError && (
+            <p className="text-xs text-red-600 mt-2 font-medium">{searchValidationError}</p>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-[1fr,340px] gap-8">

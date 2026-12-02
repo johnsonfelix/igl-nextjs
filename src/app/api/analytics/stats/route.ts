@@ -6,9 +6,27 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: NextRequest) {
     try {
         const { searchParams } = new URL(req.url);
+        const fromParam = searchParams.get('from');
+        const toParam = searchParams.get('to');
         const days = parseInt(searchParams.get('days') || '30', 10);
-        const since = new Date();
-        since.setDate(since.getDate() - days);
+
+        let since = new Date();
+        let until = new Date();
+        if (fromParam) {
+            const parsedFrom = new Date(fromParam);
+            if (!isNaN(parsedFrom.getTime())) since = parsedFrom;
+        } else {
+            since.setDate(since.getDate() - days);
+        }
+        if (toParam) {
+            const parsedTo = new Date(toParam);
+            if (!isNaN(parsedTo.getTime())) {
+                parsedTo.setHours(23, 59, 59, 999);
+                until = parsedTo;
+            }
+        }
+
+        const dateRangeFilter = { gte: since, lte: until };
 
         
         const [
@@ -24,53 +42,58 @@ export async function GET(req: NextRequest) {
             visitsOverTime,
         ] = await Promise.all([
             
-            prisma.siteVisit.count({ where: { createdAt: { gte: since } } }),
+            prisma.siteVisit.count({ where: { createdAt: dateRangeFilter } }),
 
             
             prisma.siteVisit.groupBy({
                 by: ['sessionId'],
-                where: { createdAt: { gte: since } },
+                where: { createdAt: dateRangeFilter },
             }).then((r: any[]) => r.length),
 
             
             prisma.siteVisit.aggregate({
                 _avg: { duration: true },
-                where: { createdAt: { gte: since }, duration: { gt: 0 } },
+                where: { createdAt: dateRangeFilter, duration: { gt: 0 } },
             }),
 
             
             prisma.$queryRawUnsafe<{ page: string; count: bigint }[]>(
-                `SELECT page, COUNT(*)::bigint as count FROM "SiteVisit" WHERE "createdAt" >= $1 GROUP BY page ORDER BY count DESC LIMIT 10`,
-                since
+                `SELECT page, COUNT(*)::bigint as count FROM "SiteVisit" WHERE "createdAt" >= $1 AND "createdAt" <= $2 GROUP BY page ORDER BY count DESC LIMIT 10`,
+                since,
+                until
             ),
 
             
             prisma.$queryRawUnsafe<{ country: string; count: bigint }[]>(
-                `SELECT COALESCE(country, 'Unknown') as country, COUNT(*)::bigint as count FROM "SiteVisit" WHERE "createdAt" >= $1 AND country IS NOT NULL GROUP BY country ORDER BY count DESC LIMIT 10`,
-                since
+                `SELECT COALESCE(country, 'Unknown') as country, COUNT(*)::bigint as count FROM "SiteVisit" WHERE "createdAt" >= $1 AND "createdAt" <= $2 AND country IS NOT NULL GROUP BY country ORDER BY count DESC LIMIT 10`,
+                since,
+                until
             ),
 
             
             prisma.$queryRawUnsafe<{ device: string; count: bigint }[]>(
-                `SELECT COALESCE(device, 'Unknown') as device, COUNT(*)::bigint as count FROM "SiteVisit" WHERE "createdAt" >= $1 GROUP BY device ORDER BY count DESC`,
-                since
+                `SELECT COALESCE(device, 'Unknown') as device, COUNT(*)::bigint as count FROM "SiteVisit" WHERE "createdAt" >= $1 AND "createdAt" <= $2 GROUP BY device ORDER BY count DESC`,
+                since,
+                until
             ),
 
             
             prisma.$queryRawUnsafe<{ browser: string; count: bigint }[]>(
-                `SELECT COALESCE(browser, 'Unknown') as browser, COUNT(*)::bigint as count FROM "SiteVisit" WHERE "createdAt" >= $1 GROUP BY browser ORDER BY count DESC LIMIT 8`,
-                since
+                `SELECT COALESCE(browser, 'Unknown') as browser, COUNT(*)::bigint as count FROM "SiteVisit" WHERE "createdAt" >= $1 AND "createdAt" <= $2 GROUP BY browser ORDER BY count DESC LIMIT 8`,
+                since,
+                until
             ),
 
             
             prisma.$queryRawUnsafe<{ os: string; count: bigint }[]>(
-                `SELECT COALESCE(os, 'Unknown') as os, COUNT(*)::bigint as count FROM "SiteVisit" WHERE "createdAt" >= $1 GROUP BY os ORDER BY count DESC LIMIT 8`,
-                since
+                `SELECT COALESCE(os, 'Unknown') as os, COUNT(*)::bigint as count FROM "SiteVisit" WHERE "createdAt" >= $1 AND "createdAt" <= $2 GROUP BY os ORDER BY count DESC LIMIT 8`,
+                since,
+                until
             ),
 
             
             prisma.siteVisit.findMany({
-                where: { createdAt: { gte: since } },
+                where: { createdAt: dateRangeFilter },
                 orderBy: { createdAt: 'desc' },
                 take: 50,
                 select: {

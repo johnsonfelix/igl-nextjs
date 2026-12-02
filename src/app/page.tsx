@@ -62,7 +62,7 @@ export default function Home() {
       welcome: "Welcome to IGLA",
       title1: "12th ANNUAL",
       title2: "Link Up",
-      title3: "CONFERENCE 2026",
+      title3: "CONFERENCE 2027",
       desc: "",
       separator: true,
       link: "/event/cmuo6weqr0000gaskiwbbkqsb"
@@ -74,7 +74,7 @@ export default function Home() {
       welcome: "Welcome to IGLA",
       title1: "12th ANNUAL",
       title2: "Link Up",
-      title3: "CONFERENCE 2026",
+      title3: "CONFERENCE 2027",
       desc: "",
       separator: true,
       link: "/event/cmuo6weqr0000gaskiwbbkqsb"
@@ -86,7 +86,7 @@ export default function Home() {
       welcome: "Welcome to IGLA",
       title1: "12th ANNUAL",
       title2: "Link Up",
-      title3: "CONFERENCE 2026",
+      title3: "CONFERENCE 2027",
       desc: "",
       separator: true,
       link: "/event/cmuo6weqr0000gaskiwbbkqsb"
@@ -347,10 +347,10 @@ export default function Home() {
                   <span className="w-8 h-[2px] bg-primary"></span>
                   <span className="text-primary font-bold uppercase text-sm tracking-widest">Financial Protection</span>
                 </div>
-                <h3 className="text-3xl font-bold">Up to $20,000 Annual Financial Protection</h3>
+                <h3 className="text-3xl font-bold">Up to $25,000 Annual Financial Protection</h3>
               </div>
               <div>
-                <p className="text-gray-600">IGLA provides up to USD 20,000 coverage per year, with a maximum claim of USD 5,000 per Gold Member, helping safeguard your business from losses due to unpaid invoices.</p>
+                <p className="text-gray-600">IGLA provides up to USD 25,000 coverage per year, with a maximum claim of USD 5,000 per Gold Member, helping safeguard your business from losses due to unpaid invoices.</p>
               </div>
             </div>
 
@@ -376,7 +376,7 @@ export default function Home() {
         { }
         <section className="py-20 bg-white" style={{ backgroundImage: "url('/images/demo-it-business-testimonial-bg.png')", backgroundRepeat: 'no-repeat', backgroundPosition: 'center top' }}>
           <div className="container mx-auto px-4 text-center">
-            <h2 className="text-3xl font-medium mb-12">Our Team <span className="font-bold border-b-4 border-primary">Members</span></h2>
+            <h2 className="text-3xl font-medium mb-12">Our Member <span className="font-bold border-b-4 border-primary">Companies</span></h2>
             <Swiper
               modules={[Autoplay]}
               spaceBetween={30}
@@ -401,7 +401,7 @@ export default function Home() {
             >
               {teamMembers.map((member) => (
                 <SwiperSlide key={member.id}>
-                  <div className="p-4 flex items-center justify-center h-32 transition-transform duration-300 hover:scale-110 grayscale hover:grayscale-0">
+                  <div className="p-4 flex items-center justify-center h-32 transition-transform duration-300 hover:scale-110">
                     <Image
                       src={member.img}
                       alt={`Member ${member.id}`}

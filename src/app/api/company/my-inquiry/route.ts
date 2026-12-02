@@ -20,6 +20,17 @@ export async function GET(req: NextRequest) {
             name: true,
           },
         },
+        responses: {
+          include: {
+            responder: {
+              select: {
+                id: true,
+                name: true,
+                logoUrl: true,
+              },
+            },
+          },
+        },
       },
     })
     
