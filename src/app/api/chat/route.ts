@@ -301,19 +301,21 @@ Your behavior:
         }));
 
         const command = new ConverseCommand({
-            modelId: 'arn:aws:bedrock:ap-south-1:762703128013:inference-profile/apac.anthropic.claude-sonnet-4-20250514-v1:0',
+            modelId: 'global.amazon.ergo-1.0',
             system: [{ text: systemPrompt }],
             messages: converseMessages,
             inferenceConfig: {
-                maxTokens: 1024,
-                temperature: 0.7,
+                maxTokens: 2048,
             },
         });
 
         const response = await client.send(command);
 
+        const textBlocks = (response.output?.message?.content ?? [])
+            .map((block) => ('text' in block ? block.text : undefined))
+            .filter((t): t is string => Boolean(t && t.trim()));
         const assistantText =
-            response.output?.message?.content?.[0]?.text ?? 'Sorry, I could not generate a response.';
+            textBlocks.join('\n') || 'Sorry, I could not generate a response.';
 
         return NextResponse.json({ reply: assistantText });
     } catch (error: any) {
