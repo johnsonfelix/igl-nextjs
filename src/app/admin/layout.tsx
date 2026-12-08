@@ -49,7 +49,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen bg-gray-50 text-gray-800 font-sans">
       {}
-      <aside className="w-72 bg-white border-r border-gray-100 flex flex-col shadow-sm z-10 sticky top-0 h-screen overflow-y-auto">
+      <aside className="w-60 xl:w-72 shrink-0 bg-white border-r border-gray-100 flex flex-col shadow-sm z-10 sticky top-0 h-screen overflow-y-auto">
         <div className="p-6 pb-8 border-b border-gray-50">
           <Link
             href="/admin/dashboard"
@@ -105,7 +105,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       </aside>
 
       {}
-      <main className="flex-1 p-8 overflow-y-auto w-full">
+      <main className="flex-1 min-w-0 p-4 lg:p-6 xl:p-8 overflow-y-auto">
         {children}
       </main>
     </div>

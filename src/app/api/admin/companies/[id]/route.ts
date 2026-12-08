@@ -173,12 +173,37 @@ export async function DELETE(
 ) {
     const { id } = await params;
     try {
-        await prisma.company.delete({
-            where: { id },
+        await prisma.$transaction(async (tx) => {
+            // Clear optional meeting session references (no onDelete cascade in schema)
+            await tx.meetingSession.updateMany({
+                where: { companyId: id },
+                data: { companyId: null },
+            });
+            await tx.meetingSession.updateMany({
+                where: { companyBId: id },
+                data: { companyBId: null },
+            });
+
+            // Remove meeting requests sent or received by this company
+            await tx.meetingRequest.deleteMany({
+                where: {
+                    OR: [{ fromCompanyId: id }, { toCompanyId: id }],
+                },
+            });
+
+            // Clean up any registered FCM device tokens for this company
+            await tx.deviceToken.deleteMany({
+                where: { companyId: id },
+            });
+
+            await tx.company.delete({
+                where: { id },
+            });
         });
         return NextResponse.json({ message: 'Company deleted successfully' });
     } catch (error) {
         console.error('Error deleting company:', error);
-        return NextResponse.json({ error: 'Failed to delete company' }, { status: 500 });
+        const details = error instanceof Error ? error.message : String(error);
+        return NextResponse.json({ error: 'Failed to delete company', details }, { status: 500 });
     }
 }

@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { Suspense, useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import {
   Search,
   MapPin,
@@ -17,6 +18,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
+import { getPaginationPages } from '@/app/lib/pagination';
 
 
 interface Media { id: string; url: string; }
@@ -100,8 +102,21 @@ const StatusBadge = ({ status }: { status?: CompanyStatus }) => {
 
 
 export default function AdminCompaniesListPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#f8f9fa] flex items-center justify-center"><div className="h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-indigo-600" /></div>}>
+      <AdminCompaniesListContent />
+    </Suspense>
+  );
+}
+
+function AdminCompaniesListContent() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentPage = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
+
   const [companies, setCompanies] = useState<Company[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   
@@ -114,9 +129,29 @@ export default function AdminCompaniesListPage() {
   const [memberId, setMemberId] = useState('');
   const [port, setPort] = useState('');
   const [sortByDate, setSortByDate] = useState(false); // Changed from newlyRegistered
-  const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [totalCompanies, setTotalCompanies] = useState(0);
   const itemsPerPage = 10;
+
+  const updatePage = (nextPage: number) => {
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('admin_company_page', String(nextPage));
+    }
+    const params = new URLSearchParams(searchParams.toString());
+    if (nextPage > 1) {
+      params.set('page', String(nextPage));
+    } else {
+      params.delete('page');
+    }
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('admin_company_page', String(currentPage));
+    }
+  }, [currentPage]);
 
   const tabs = ['Company Name', 'Member ID'];
   const [activeTab, setActiveTab] = useState<string>('Company Name');
@@ -155,11 +190,6 @@ export default function AdminCompaniesListPage() {
     
   }, [country, city, companyName, memberId, port, sortByDate, currentPage]);
 
-  
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [country, city, companyName, memberId, port, sortByDate]);
-
   const buildQuery = () => {
     const params: Record<string, string> = {};
 
@@ -194,9 +224,8 @@ export default function AdminCompaniesListPage() {
       
       const data = Array.isArray(json) ? json : (json.data || []);
       setCompanies(data);
-      if (json.totalPages) {
-        setTotalPages(json.totalPages);
-      }
+      setTotalPages(Math.max(1, json.totalPages || 1));
+      setTotalCompanies(typeof json.total === 'number' ? json.total : data.length);
     } catch (err) {
       setCompanies([]);
       setError(err instanceof Error ? err.message : String(err));
@@ -377,9 +406,9 @@ export default function AdminCompaniesListPage() {
     const inputClass = "w-full rounded-lg border-gray-300 p-3 text-sm focus:ring-teal-500 focus:border-teal-500 transition shadow-sm";
     switch (activeTab) {
       case 'Company Name':
-        return <input type="text" name="companyName" placeholder="Enter Company Name" value={companyName} onChange={(e) => setCompanyName(e.target.value)} className={`${inputClass} lg:col-span-2`} />;
+        return <input type="text" name="companyName" placeholder="Enter Company Name" value={companyName} onChange={(e) => { setCompanyName(e.target.value); if (currentPage !== 1) updatePage(1); }} className={`${inputClass} lg:col-span-2`} />;
       case 'Member ID':
-        return <input type="text" name="memberId" placeholder="Enter Member ID" value={memberId} onChange={(e) => setMemberId(e.target.value)} className={`${inputClass} lg:col-span-2`} />;
+        return <input type="text" name="memberId" placeholder="Enter Member ID" value={memberId} onChange={(e) => { setMemberId(e.target.value); if (currentPage !== 1) updatePage(1); }} className={`${inputClass} lg:col-span-2`} />;
       default:
         return null;
     }
@@ -422,7 +451,10 @@ export default function AdminCompaniesListPage() {
 
           <div className="mt-4 flex flex-wrap gap-2">
             <button
-              onClick={() => setSortByDate(!sortByDate)}
+              onClick={() => {
+                setSortByDate(!sortByDate);
+                if (currentPage !== 1) updatePage(1);
+              }}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg border text-sm font-medium transition-all ${sortByDate
                 ? 'bg-teal-600 text-white border-teal-600 shadow-md ring-2 ring-teal-200'
                 : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50 hover:border-teal-400'
@@ -574,26 +606,65 @@ export default function AdminCompaniesListPage() {
 
             {/* Pagination Controls */}
             {!loading && companies.length > 0 && (
-              <div className="flex justify-center items-center gap-4 mt-8">
-                <button
-                  onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                  disabled={currentPage === 1}
-                  className="p-2 rounded-lg border bg-white disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 text-gray-600 transition"
-                  title="Previous Page"
-                >
-                  <ChevronLeft size={20} />
-                </button>
-                <div className="text-sm font-medium text-gray-600">
-                  Page <span className="text-teal-600 font-bold">{currentPage}</span> of <span className="text-gray-900">{totalPages}</span>
+              <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mt-8 bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+                <div className="text-sm text-gray-600">
+                  Page <span className="font-bold text-gray-900">{currentPage}</span> of{' '}
+                  <span className="font-bold text-gray-900">{totalPages}</span>
+                  {totalCompanies > 0 && (
+                    <span className="text-gray-400 ml-2">({totalCompanies} companies)</span>
+                  )}
                 </div>
-                <button
-                  onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                  disabled={currentPage === totalPages}
-                  className="p-2 rounded-lg border bg-white disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 text-gray-600 transition"
-                  title="Next Page"
-                >
-                  <ChevronRight size={20} />
-                </button>
+
+                <div className="flex items-center gap-1.5 flex-wrap justify-center">
+                  <button
+                    onClick={() => {
+                      updatePage(Math.max(1, currentPage - 1));
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    disabled={currentPage === 1}
+                    className="px-3 py-2 rounded-lg border bg-white disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 text-gray-600 transition flex items-center gap-1 text-sm font-medium"
+                    title="Previous Page"
+                  >
+                    <ChevronLeft size={16} />
+                    Prev
+                  </button>
+
+                  {getPaginationPages(currentPage, totalPages).map((item, idx) =>
+                    item === '...' ? (
+                      <span key={`ellipsis-${idx}`} className="px-2 text-gray-400 select-none">
+                        ...
+                      </span>
+                    ) : (
+                      <button
+                        key={item}
+                        onClick={() => {
+                          updatePage(item);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className={`min-w-[36px] h-9 px-2 rounded-lg flex items-center justify-center text-sm font-bold transition-all ${
+                          currentPage === item
+                            ? 'bg-indigo-600 text-white shadow-sm'
+                            : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200'
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    )
+                  )}
+
+                  <button
+                    onClick={() => {
+                      updatePage(Math.min(totalPages, currentPage + 1));
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    disabled={currentPage === totalPages}
+                    className="px-3 py-2 rounded-lg border bg-white disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 text-gray-600 transition flex items-center gap-1 text-sm font-medium"
+                    title="Next Page"
+                  >
+                    Next
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
               </div>
             )}
           </div>

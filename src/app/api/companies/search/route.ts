@@ -19,8 +19,10 @@ export async function GET(request: Request) {
     const city = params.get('city') ?? undefined;
     const port = params.get('port') ?? undefined;
 
-    const limit = Math.min(100, Number(params.get('limit') ?? '100'));
-    const offset = Math.max(0, Number(params.get('offset') ?? '0'));
+    const rawLimit = Number(params.get('limit') ?? '10');
+    const limit = Math.min(100, Math.max(1, isNaN(rawLimit) ? 10 : rawLimit));
+    const rawOffset = Number(params.get('offset') ?? '0');
+    const offset = Math.max(0, isNaN(rawOffset) ? 0 : rawOffset);
 
     
     const statusParam = (params.get('status') || '').toUpperCase(); // 'ALL' or ''
@@ -111,11 +113,13 @@ export async function GET(request: Request) {
       return true;
     });
 
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+
     return NextResponse.json({
       data: deduplicatedCompanies,
-      total: deduplicatedCompanies.length,
+      total,
       page: Math.floor(offset / limit) + 1,
-      totalPages: Math.ceil(deduplicatedCompanies.length / limit),
+      totalPages,
     });
   } catch (error) {
     console.error('API /api/companies/search error:', error);

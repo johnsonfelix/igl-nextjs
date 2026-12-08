@@ -35,6 +35,29 @@ export default function CreateInvoicePage() {
     });
 
     const componentRef = useRef<HTMLDivElement>(null);
+    const previewContainerRef = useRef<HTMLDivElement>(null);
+    const [previewScale, setPreviewScale] = useState(1);
+
+    useEffect(() => {
+        const updateScale = () => {
+            if (!previewContainerRef.current) return;
+            const availableWidth = previewContainerRef.current.clientWidth - 32;
+            const a4WidthPx = 794; // 210mm at 96 DPI
+            if (availableWidth > 0) {
+                setPreviewScale(Math.min(1, availableWidth / a4WidthPx));
+            }
+        };
+        updateScale();
+        const observer = new ResizeObserver(updateScale);
+        if (previewContainerRef.current) {
+            observer.observe(previewContainerRef.current);
+        }
+        window.addEventListener("resize", updateScale);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener("resize", updateScale);
+        };
+    }, []);
 
     const [companies, setCompanies] = useState<any[]>([]);
     const [products, setProducts] = useState<any[]>([]);
@@ -226,7 +249,17 @@ export default function CreateInvoicePage() {
                 margin: 0,
                 filename: `Invoice-${formData.invoiceNumber}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2 },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    onclone: (clonedDoc: Document) => {
+                        const scaler = clonedDoc.getElementById('invoice-preview-scaler');
+                        if (scaler) {
+                            scaler.style.transform = 'none';
+                            scaler.style.width = '210mm';
+                        }
+                    }
+                },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
 
@@ -244,9 +277,9 @@ export default function CreateInvoicePage() {
     const currencies = ["USD", "EUR", "GBP", "AUD", "CAD", "SGD", "INR", "THB", "RMB"];
 
     return (
-        <div className="flex flex-col lg:flex-row gap-8 h-[calc(100vh-100px)]">
+        <div className="flex flex-col lg:flex-row gap-5 xl:gap-8 min-h-[calc(100vh-80px)] lg:h-[calc(100vh-80px)] w-full min-w-0">
             {}
-            <div className="w-full lg:w-1/2 overflow-y-auto pr-4 pb-20">
+            <div className="w-full lg:w-[46%] xl:w-1/2 min-w-0 lg:overflow-y-auto pr-0 lg:pr-3 pb-10 lg:pb-20">
                 <div className="flex items-center gap-4 mb-6">
                     <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-full">
                         <ArrowLeft className="w-5 h-5 text-gray-600" />
@@ -502,9 +535,9 @@ export default function CreateInvoicePage() {
                                         </div>
                                     </div>
 
-                                    <div className="flex gap-2">
-                                        <div className="flex-1">
-                                            <label className="text-[10px] text-gray-400 font-bold uppercase">Actual Price</label>
+                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                        <div>
+                                            <label className="text-[10px] text-gray-400 font-bold uppercase block truncate">Actual Price</label>
                                             <input
                                                 type="number"
                                                 
@@ -513,8 +546,8 @@ export default function CreateInvoicePage() {
                                                 className="w-full border rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-gray-50 text-gray-500"
                                             />
                                         </div>
-                                        <div className="flex-1">
-                                            <label className="text-[10px] text-gray-400 font-bold uppercase">Selling Price</label>
+                                        <div>
+                                            <label className="text-[10px] text-gray-400 font-bold uppercase block truncate">Selling Price</label>
                                             <input
                                                 type="number"
                                                 value={item.price}
@@ -522,8 +555,8 @@ export default function CreateInvoicePage() {
                                                 className="w-full border rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none font-bold text-gray-800"
                                             />
                                         </div>
-                                        <div className="w-20">
-                                            <label className="text-[10px] text-gray-400 font-bold uppercase">Qty</label>
+                                        <div>
+                                            <label className="text-[10px] text-gray-400 font-bold uppercase block truncate">Qty</label>
                                             <input
                                                 type="number"
                                                 value={item.quantity}
@@ -531,9 +564,9 @@ export default function CreateInvoicePage() {
                                                 className="w-full border rounded-lg p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                                             />
                                         </div>
-                                        <div className="w-24">
-                                            <label className="text-[10px] text-gray-400 font-bold uppercase">Total</label>
-                                            <div className="w-full bg-gray-50 border rounded-lg p-2 text-sm font-bold text-gray-700 flex items-center h-[38px]">
+                                        <div>
+                                            <label className="text-[10px] text-gray-400 font-bold uppercase block truncate">Total</label>
+                                            <div className="w-full bg-gray-50 border rounded-lg p-2 text-sm font-bold text-gray-700 flex items-center h-[38px] overflow-hidden">
                                                 {}
                                                 {(item.quantity * item.price).toFixed(2)}
                                             </div>
@@ -580,18 +613,32 @@ export default function CreateInvoicePage() {
             </div>
 
             {}
-            <div className="flex-1 bg-gray-200 rounded-xl overflow-y-auto p-4 md:p-8 flex flex-col items-center">
-                <div className="w-full max-w-[220mm] mb-4 flex justify-end gap-3">
-                    <button onClick={() => handleSave(true)} disabled={loading} className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-full font-bold shadow-lg transition-transform hover:scale-105 active:scale-95 disabled:opacity-50">
+            <div ref={previewContainerRef} className="flex-1 min-w-0 bg-gray-200 rounded-xl overflow-y-auto p-4 xl:p-6 flex flex-col items-center">
+                <div className="w-full mb-4 flex flex-wrap justify-end gap-2 xl:gap-3">
+                    <button onClick={() => handleSave(true)} disabled={loading} className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 xl:px-6 py-2 rounded-full text-sm xl:text-base font-bold shadow-lg transition-transform hover:scale-105 active:scale-95 disabled:opacity-50 whitespace-nowrap">
                         <Save className="w-4 h-4" /> {loading ? 'Saving...' : 'Save Invoice'}
                     </button>
-                    <button onClick={handleDownload} className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-full font-bold shadow-lg transition-transform hover:scale-105 active:scale-95">
+                    <button onClick={handleDownload} className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 xl:px-6 py-2 rounded-full text-sm xl:text-base font-bold shadow-lg transition-transform hover:scale-105 active:scale-95 whitespace-nowrap">
                         <Download className="w-4 h-4" /> Download Invoice
                     </button>
                 </div>
 
-                <div className="shadow-2xl print:shadow-none bg-white">
-                    <div ref={componentRef}>
+                <div
+                    className="w-full flex justify-center overflow-x-hidden"
+                    style={{
+                        minHeight: `${Math.round(1123 * previewScale)}px`,
+                    }}
+                >
+                    <div
+                        id="invoice-preview-scaler"
+                        ref={componentRef}
+                        className="shadow-2xl print:shadow-none bg-white shrink-0"
+                        style={{
+                            width: '210mm',
+                            transform: `scale(${previewScale})`,
+                            transformOrigin: 'top center',
+                        }}
+                    >
                         <InvoiceTemplate
                             orderId={formData.invoiceNumber}
                             date={formData.date}

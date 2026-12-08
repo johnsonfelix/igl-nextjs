@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@/app/context/AuthContext";
@@ -106,6 +106,7 @@ function isPaidCompany(company: any): boolean {
 }
 
 export default function CompanyProfilePage(_props: PageProps) {
+  const router = useRouter();
   const { id: companyId } = useParams<{ id: string }>();
   const [companyData, setCompanyData] = useState<CompanyDetails | null>(null);
   const [membershipPlans, setMembershipPlans] = useState<MembershipPlan[]>([]);
@@ -232,9 +233,15 @@ export default function CompanyProfilePage(_props: PageProps) {
       <div className="relative bg-gradient-to-r from-slate-900 to-indigo-900 h-64 md:h-80">
         <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'url(/pattern-grid.svg)' }}></div>
         <div className="container mx-auto px-4 h-full relative">
-          <Link href="/directory" className="absolute top-6 left-4 md:left-8 text-white/80 hover:text-white flex items-center transition">
+          <button
+            type="button"
+            onClick={() => {
+              router.back();
+            }}
+            className="absolute top-6 left-4 md:left-8 text-white/80 hover:text-white flex items-center transition cursor-pointer"
+          >
             <ArrowLeft className="w-5 h-5 mr-2" /> Back
-          </Link>
+          </button>
         </div>
       </div>
 

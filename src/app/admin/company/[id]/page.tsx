@@ -220,7 +220,8 @@ export default function AdminEditCompanyPage() {
                 throw new Error('Failed to update company');
             }
 
-            router.push('/admin/company');
+            const savedPage = typeof window !== 'undefined' ? sessionStorage.getItem('admin_company_page') : null;
+            router.push(savedPage && savedPage !== '1' ? `/admin/company?page=${savedPage}` : '/admin/company');
         } catch (err: any) {
             setError(err.message);
         } finally {
@@ -236,7 +237,16 @@ export default function AdminEditCompanyPage() {
             <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-md p-8">
                 <div className="flex justify-between items-center mb-6">
                     <h1 className="text-2xl font-bold text-gray-800">Edit Company: {formData.name}</h1>
-                    <Link href="/admin/company" className="text-indigo-600 hover:underline">Cancel</Link>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            const savedPage = typeof window !== 'undefined' ? sessionStorage.getItem('admin_company_page') : null;
+                            router.push(savedPage && savedPage !== '1' ? `/admin/company?page=${savedPage}` : '/admin/company');
+                        }}
+                        className="text-indigo-600 hover:underline cursor-pointer"
+                    >
+                        Cancel
+                    </button>
                 </div>
 
                 {error && (
