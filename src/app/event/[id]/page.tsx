@@ -2009,7 +2009,7 @@ function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
         ) : (
           <>
             <img
-              src={thumbnail || "/images/h-Bangkok5.jpg"}
+              src={id === "cmuo6weqr0000gaskiwbbkqsb" ? "/images/event-bangkok-banner.jpg" : (thumbnail || "/images/event-bangkok-banner.jpg")}
               alt={name}
               className="w-full h-full object-cover"
             />

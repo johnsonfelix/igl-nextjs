@@ -56,6 +56,18 @@ export default function Home() {
 
   const bannerSlides = [
     {
+      id: -2,
+      bgImage: "/images/bangkok-banner.jpg",
+      leftImage: "/images/left-carousel-igla.jpg",
+      welcome: "Welcome to IGLA",
+      title1: "12th ANNUAL",
+      title2: "Link Up",
+      title3: "CONFERENCE 2027",
+      desc: "",
+      separator: true,
+      link: "/event/cmuo6weqr0000gaskiwbbkqsb"
+    },
+    {
       id: -1,
       bgImage: "/images/slider-group-1.jpg",
       leftImage: "/images/left-carousel-igla.jpg",
