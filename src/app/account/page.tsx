@@ -319,11 +319,11 @@ export default function CompanyProfilePage() {
           </div>
 
           {}
-          {company.media && company.media.length > 0 && (
+          {company.media && company.media.some((m) => m.type !== 'LOGO') && (
             <div className="mt-8">
               <h3 className="text-lg font-semibold text-slate-800 mb-4">Media</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                {company.media.map((m) => (
+                {company.media.filter((m) => m.type !== 'LOGO').map((m) => (
                   <div key={m.id} className="rounded-lg overflow-hidden border bg-white/80 shadow-sm">
                     {m.type === 'IMAGE' ? (
                       <img src={m.url} alt={m.altText ?? company.name} className="w-full h-48 object-cover" />

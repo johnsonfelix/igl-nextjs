@@ -27,6 +27,7 @@ export async function GET(
         name: true, 
         memberType: true, 
         website: true, 
+        logoUrl: true,
         location: { 
           select: {
             city: true,
@@ -57,7 +58,7 @@ export async function GET(
       companyName: company.name,
       personName: company.user?.name || 'N/A', 
       designation: company.memberType || 'N/A', 
-      companyLogoUrl: company.media?.[0]?.url || null, 
+      companyLogoUrl: company.logoUrl || company.media?.[0]?.url || null, 
       country: company.location?.country || null,
       city: company.location?.city || null,
       profileImageUrl: null, 

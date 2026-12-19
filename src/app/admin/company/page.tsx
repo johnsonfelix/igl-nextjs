@@ -21,7 +21,7 @@ import {
 import { getPaginationPages } from '@/app/lib/pagination';
 
 
-interface Media { id: string; url: string; }
+interface Media { id: string; url: string; type?: string; }
 interface Location {
   id?: string;
   address?: string;
@@ -479,7 +479,7 @@ function AdminCompaniesListContent() {
             )}
 
             {!loading && companies.length > 0 && companies.map(company => {
-              const logoUrl = company.media?.[0]?.url || company.logoUrl || null;
+              const logoUrl = company.logoUrl || company.media?.find(m => m.type === 'LOGO')?.url || null;
               const memberYears = getMembershipYears(company.memberSince ?? undefined);
               const displayLocation = `${company.location?.city || ''}${company.location?.country ? `, ${company.location.country}` : ''}`.trim();
               const isActionLoading = !!actionLoading[company.id];

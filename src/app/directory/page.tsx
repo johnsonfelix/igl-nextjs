@@ -8,7 +8,7 @@ import { Search, MapPin, Building, Award, Star, TrendingUp, CheckCircle } from '
 import { getPaginationPages } from '@/app/lib/pagination';
 
 
-interface Media { id: number; url: string; }
+interface Media { id: number; url: string; type?: string; }
 interface Location { id: number; address?: string; city?: string; state?: string; country?: string; zipCode?: string; port?: string; }
 interface Company {
   id: number;
@@ -316,7 +316,7 @@ function CompaniesListContent() {
             )}
 
             {!loading && companies.length > 0 && companies.map(company => {
-              const logoUrl = company.logoUrl || company.media?.[0]?.url || null;
+              const logoUrl = company.logoUrl || company.media?.find(m => m.type === 'LOGO')?.url || null;
               const establishedYears = getEstablishedYears(company.established);
               const displayLocation = [company.location?.city, company.location?.country].filter(Boolean).join(', ');
 

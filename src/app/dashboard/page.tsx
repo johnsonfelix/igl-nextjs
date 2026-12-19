@@ -8,6 +8,7 @@ import { DUMMY_COMPANY_NAMES } from '@/lib/constants';
 import CompleteProfileButton from "@/app/components/CompleteProfileButton";
 import OrdersTable from "@/app/dashboard/OrdersTable";
 import MeetingRequestSection from "@/app/dashboard/MeetingRequestSection";
+import CompanyProfileSection from "@/app/dashboard/CompanyProfileSection";
 import { User, Building2, Package, Activity, AlertCircle, ShieldCheck, Tag, ShoppingBag, GitBranch } from "lucide-react";
 
 export default async function DashboardPage() {
@@ -34,7 +35,7 @@ export default async function DashboardPage() {
 
   let company = await prisma.company.findFirst({
     where: { userId: user.id },
-    include: { membershipPlan: true, location: true }
+    include: { membershipPlan: true, location: true, services: true, media: true }
   });
 
   let currentBranch = null;
@@ -43,7 +44,7 @@ export default async function DashboardPage() {
   if (!company) {
     const branch = await prisma.branch.findFirst({
       where: { userId: user.id },
-      include: { company: { include: { membershipPlan: true, location: true } } }
+      include: { company: { include: { membershipPlan: true, location: true, services: true, media: true } } }
     });
     if (branch) {
       company = branch.company;
@@ -215,6 +216,70 @@ export default async function DashboardPage() {
             </div>
           ))}
         </div>
+
+        {/* Company Profile & Change Password */}
+        <CompanyProfileSection
+          company={{
+            id: company.id,
+            name: company.name,
+            memberId: company.memberId,
+            memberType: company.memberType,
+            purchasedMembership: company.purchasedMembership,
+            website: company.website,
+            established: company.established ? company.established.toISOString() : null,
+            size: company.size,
+            about: company.about,
+            memberSince: company.memberSince ? company.memberSince.toISOString() : null,
+            memberFromYear: company.memberFromYear,
+            membershipExpiresAt: company.membershipExpiresAt ? company.membershipExpiresAt.toISOString() : null,
+            sector: company.sector,
+            taxNumber: company.taxNumber,
+            logoUrl: company.logoUrl || company.media?.find((m) => m.type === "LOGO")?.url || null,
+            isVerified: company.isVerified,
+            status: company.status,
+            directors: company.directors,
+            designation: company.designation,
+            participationYears: company.participationYears,
+            scopeOfBusiness: company.scopeOfBusiness,
+            servicesOffered: company.servicesOffered,
+            services: company.services?.map((s) => s.type) || [],
+            location: company.location
+              ? {
+                  address: company.location.address,
+                  city: company.location.city,
+                  state: company.location.state,
+                  country: company.location.country,
+                  zipCode: company.location.zipCode,
+                  phone: company.location.phone,
+                  fax: company.location.fax,
+                  email: company.location.email,
+                  contactPerson: company.location.contactPerson,
+                  contactPersonDesignation: company.location.contactPersonDesignation,
+                  mobile: company.location.mobile,
+                  skype: company.location.skype,
+                  wechat: company.location.wechat,
+                }
+              : null,
+          }}
+          user={{
+            name: user.name,
+            email: user.email,
+            phone: user.phone,
+          }}
+          branch={
+            currentBranch
+              ? {
+                  name: currentBranch.name,
+                  address: currentBranch.address,
+                  city: currentBranch.city,
+                  country: currentBranch.country,
+                  contactPerson: currentBranch.contactPerson,
+                  phone: currentBranch.phone,
+                  email: currentBranch.email,
+                }
+              : null
+          }
+        />
 
         {}
         {conferenceTickets.length > 0 && (

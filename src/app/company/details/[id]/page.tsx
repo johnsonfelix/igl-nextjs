@@ -41,7 +41,7 @@ interface CompanyDetails {
   memberSince: string;
   logoUrl?: string | null;
   isVerified?: boolean;
-  media: { id: string; url: string; altText?: string | null }[];
+  media: { id: string; url: string; type?: string; altText?: string | null }[];
   location: {
     address: string;
     city: string;
@@ -437,11 +437,11 @@ export default function CompanyProfilePage(_props: PageProps) {
             </section>
 
             {}
-            {companyData.media && companyData.media.length > 0 && (
+            {companyData.media && companyData.media.some((item) => item.type !== 'LOGO') && (
               <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">Gallery</h2>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                  {companyData.media.map((item) => (
+                  {companyData.media.filter((item) => item.type !== 'LOGO').map((item) => (
                     <div key={item.id} className="group relative aspect-video bg-gray-100 rounded-lg overflow-hidden cursor-zoom-in">
                       <Image src={item.url} alt={item.altText || "Gallery Image"} fill className="object-cover transition-transform duration-500 group-hover:scale-110" />
                     </div>

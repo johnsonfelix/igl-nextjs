@@ -9,7 +9,7 @@ import { useAuth } from '@/app/context/AuthContext';
 import toast from 'react-hot-toast';
 
 
-interface Media { id: number; url: string; }
+interface Media { id: number; url: string; type?: string; }
 interface Location { id: number; address?: string; city?: string; state?: string; country?: string; zipCode?: string; port?: string; }
 interface Company {
   id: number;
@@ -18,6 +18,7 @@ interface Company {
   isVerified: boolean;
   memberType: string;
   memberSince: string;
+  logoUrl?: string | null;
   services?: string[];
   specialties?: string[];
   media?: Media[];
@@ -285,7 +286,7 @@ function CompaniesListContent() {
 
 
             {!loading && companies.length > 0 && companies.map(company => {
-              const logoUrl = company.media?.[0]?.url || null;
+              const logoUrl = company.logoUrl || company.media?.find(m => m.type === 'LOGO')?.url || null;
               const memberYears = getMembershipYears(company.memberSince);
               const displayLocation = `${company.location?.city || ''}${company.location?.country ? `, ${company.location.country}` : ''}`;
 

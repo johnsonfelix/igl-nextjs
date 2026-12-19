@@ -20,7 +20,7 @@ export default function AdminEditCompanyPage() {
     const [newMediaFiles, setNewMediaFiles] = useState<File[]>([]);
     const [newMediaPreviews, setNewMediaPreviews] = useState<string[]>([]);
 
-    const [existingMedia, setExistingMedia] = useState<{ id: string; url: string }[]>([]);
+    const [existingMedia, setExistingMedia] = useState<{ id: string; url: string; type?: string }[]>([]);
     const [deletedMediaIds, setDeletedMediaIds] = useState<string[]>([]);
 
     const [formData, setFormData] = useState({
@@ -98,7 +98,7 @@ export default function AdminEditCompanyPage() {
                 });
 
                 if (data.media) {
-                    setExistingMedia(data.media);
+                    setExistingMedia(data.media.filter((m: { type?: string }) => m.type !== 'LOGO'));
                 }
             } catch (err: any) {
                 setError(err.message);
